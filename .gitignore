@@ -1,0 +1,36 @@
+# Secretos y entorno
+.env
+.env.*
+!.env.example
+
+# Go
+/backend/bin/
+*.exe
+*.test
+*.out
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Datos del cliente cargados en local (nunca al repo)
+/data/
+/uploads/
+*.xls
+*.xlsx
+*.csv
+!docs/**/*.xlsx
+
+# Logs y temporales
+*.log
+.DS_Store
+Thumbs.db
+
+# Editor y worktrees
+.vscode/
+.idea/
+.worktrees/

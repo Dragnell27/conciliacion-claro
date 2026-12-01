@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 // Cada fase agrega aquí su pantalla cuando existe; no se listan rutas que no existen.
 const NAV: { href: string; etiqueta: string; permiso?: Permiso }[] = [
   { href: "/", etiqueta: "Inicio" },
+  { href: "/cargas", etiqueta: "Cargas", permiso: "cargas.ver" },
   { href: "/bancos", etiqueta: "Bancos", permiso: "bancos.ver" },
 ];
 

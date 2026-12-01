@@ -1,0 +1,4 @@
+DROP TABLE IF EXISTS lote_errores;
+DROP TABLE IF EXISTS extracto_filas;
+DROP TABLE IF EXISTS rcc_filas;
+DROP TABLE IF EXISTS lotes;

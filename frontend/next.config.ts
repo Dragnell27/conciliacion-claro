@@ -6,6 +6,11 @@ const backend = process.env.BACKEND_URL ?? "http://127.0.0.1:8090";
 
 const config: NextConfig = {
   poweredByHeader: false,
+  experimental: {
+    // El proxy hacia el backend corta en silencio los cuerpos de más de 10 MB: un archivo de
+    // carga se rompería. Se deja pasar algo más que el límite del backend (25 MB), que es quien rechaza.
+    middlewareClientMaxBodySize: "27mb",
+  },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${backend}/api/:path*` }];
   },

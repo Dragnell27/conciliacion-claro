@@ -3,7 +3,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiGet } from "@/lib/api";
 
-export type Permiso = "bancos.ver" | "bancos.editar" | "auditoria.ver" | "usuarios.gestionar";
+export type Permiso =
+  | "bancos.ver"
+  | "bancos.editar"
+  | "auditoria.ver"
+  | "usuarios.gestionar"
+  | "cargas.ver"
+  | "cargas.cargar";
 
 export type Yo = {
   id: string;

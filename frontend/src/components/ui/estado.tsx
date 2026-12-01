@@ -7,9 +7,10 @@ const estilos = {
   proceso: "bg-proceso-fondo text-proceso",
   ajuste: "bg-ajuste-fondo text-ajuste",
   exc: "bg-exc-fondo text-exc",
+  neutro: "bg-superficie-2 text-tinta-2",
 } as const;
 
-const iconos = { ok: "✓", proceso: "◔", ajuste: "⇄", exc: "!" } as const;
+const iconos = { ok: "✓", proceso: "◔", ajuste: "⇄", exc: "!", neutro: "–" } as const;
 
 export function Estado({ tipo, children }: { tipo: keyof typeof estilos; children: ReactNode }) {
   return (

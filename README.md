@@ -35,11 +35,15 @@ go run ./cmd/seed                                   # administrador "admin"; la 
 CUADRE_ADMIN_PASSWORD='una-clave-de-12+' go run ./cmd/seed -usuario ana -nombre "Ana" -rol analista
 ```
 
-Roles: `analista`, `jefa_tesoreria`, `gerente`, `administrador`. Solo el administrador edita bancos.
+Roles: `analista`, `jefa_tesoreria`, `gerente`, `administrador`. Solo el administrador edita bancos; cargan archivos la analista y la jefa.
+
+### Archivos de prueba sintéticos
+
+Mientras Claro entrega las muestras reales, `go run ./cmd/muestras -dir ../data/muestras` (desde `backend/`) genera un RCC de JEP de noviembre de 2026 con unas 66 mil ventas, un extracto coherente con esas ventas y un RCC pequeño con errores. Son datos inventados y `data/` no se sube al repo. Antes de cargar el extracto, configura en Bancos el texto `COOP JEP` para JEP.
 
 ## Estado
 
-F0, F1 y F2 listas: login con sesión en cookie `HttpOnly`, cuatro roles con permisos aplicados en el servidor, auditoría que solo permite agregar, y parametrización de bancos con JEP sembrado. Sigue F3 (cargadores de JEP); ver `docs/alcance-fases.md`.
+F0 a F3 listas: login con sesión en cookie `HttpOnly`, cuatro roles con permisos aplicados en el servidor, auditoría que solo permite agregar, parametrización de bancos y cargadores del RCC y del extracto con la pantalla "qué se cargó" (probados con datos sintéticos). Sigue F4 (conciliación diaria); ver `docs/alcance-fases.md`.
 
 ## Stack previsto
 

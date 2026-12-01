@@ -28,7 +28,7 @@ Cada fase termina con un criterio de salida comprobable y se revisa con `owasp-s
 | **F0 Diseño y contexto** (esta sesión) | Investigación de skills, seguridad y UI/UX; sistema visual; mocks; este alcance | Documentos en `docs/` y mocks aprobados por el usuario |
 | **F1 Esqueleto** (hecha) | `backend/` (Go + Gin + pgx, sin ORM), `frontend/` (Next.js 15 + Tailwind v4), Postgres en Docker en 5435, migraciones desde 000001, `.env.example`, tokens de Cuadre, claro y oscuro | Postgres por Docker; backend y frontend se ejecutan en local (los Dockerfiles se difieren a la fase de despliegue). La pantalla de inicio se ve como el mock y muestra el estado real de la API y la base |
 | **F2 Acceso y bancos** (hecha) | Login con sesión en cookie `HttpOnly`, cuatro roles con matriz de permisos aplicada en el servidor, auditoría que solo permite agregar (trigger), parametrización de banco (RF-01) con JEP sembrado, comando `seed` del administrador | Pruebas negativas de autorización pasan; el administrador edita bancos y los demás roles solo leen; cada cambio queda auditado con antes y después |
-| **F3 Cargadores JEP** | RCC y extracto con contrato de columnas configurable, normalización, pantalla "qué se cargó", huella del archivo y detección de duplicados | Un archivo de muestra por fuente se carga y se reporta bien; archivo inválido se rechaza con mensaje útil |
+| **F3 Cargadores JEP** (hecha con datos sintéticos) | RCC y extracto con contrato de columnas en un solo lugar (`backend/internal/cargas/contrato.go`), normalización, pantalla "qué se cargó", huella del archivo, duplicados y aviso de fechas ya cargadas | Un archivo de muestra por fuente se carga y se reporta bien; archivo inválido se rechaza con mensaje útil. **Pendiente: repetir con las muestras reales de Claro** |
 | **F4 Conciliación diaria** | Esperado (RF-03), asignación de créditos (RF-04), escenarios (RF-05), retenciones (RF-06), cruce línea a línea (RF-07), excepciones (RF-08) y tablero (RF-14) | Un mes de JEP coincide con el papel de trabajo del analista |
 | **F5 Compensación y liquidación** | Mayor SAP, IOU (RF-09), liquidación (RF-10), validación de factura (RF-11), FI (RF-12), aprobaciones por etapa | IOU, liquidación y FI aceptados por Contabilidad y Cuentas por pagar |
 | **F6 Paralelo y estabilización** | Corrida en paralelo con el proceso manual, ajustes, prueba de volumen con ~600 mil filas al mes | Criterios de aceptación del cliente cumplidos |
@@ -68,6 +68,19 @@ Cronograma del cliente como referencia (no se altera aquí): piloto 12/04/2027, 
 | Nube de Claro u on-premise | F1 (despliegue y bóveda) | Docker local; decisión de bóveda se toma al confirmar |
 | ¿Se automatiza la descarga de SAP? | Posterior | Carga manual del mayor |
 | Retención de archivos y datos personales | F3 | Enmascarar teléfonos en UI; definir plazo con Claro |
+
+## Decisiones de F3 a validar con las muestras reales
+
+| Decisión | Por qué | Qué cambia si la muestra difiere |
+|---|---|---|
+| El formato se detecta por el contenido, no por la extensión. Se aceptan `.xlsx`, CSV/TXT (coma, punto y coma, tabulador) y el `.xls` que en realidad es una tabla HTML | Muchos sistemas exportan "`.xls`" que es HTML o texto | Si Axis entrega `.xls` binario de Excel 97-2003, hoy se rechaza pidiendo guardarlo como `.xlsx` (plan B del documento). Leerlo directo requiere una librería adicional |
+| Fechas en día/mes/año, ISO o número de serie de Excel; nunca mes/día | En `.xlsx` se leen valores crudos para no depender del formato regional de la celda | Ninguno, salvo un formato nuevo |
+| Importes con punto o coma decimal; con un solo separador se asume decimal | El documento dice que Axis usa punto decimal | Si llegan miles con punto sin decimales (`1.234`), habría que fijar el separador por fuente |
+| RCC: autorización del banco obligatoria y autorización de Claro opcional | El documento dice "autorización banco/Claro" sin precisar si son una o dos columnas | Se ajustan alias en `contrato.go` |
+| Producto: "paquete" → Paquetes; "tiempo aire", "PVIR" o "recarga" → Tiempo aire; lo demás es error | Solo hay dos productos | Se agregan textos al mapeo |
+| Extracto: solo créditos cuya información adicional contiene el texto configurado en Bancos; débitos y otros clientes se omiten y se cuentan | Así lo hace hoy la analista | Ninguno |
+| Teléfono del cliente final guardado enmascarado (2 primeros y 2 últimos dígitos) | No hace falta completo para conciliar (minimización de datos) | Si algún cruce lo necesitara completo, se revisa con Claro |
+| El administrador no carga fuentes; carga la analista o la jefa | Segregación de funciones | Se cambia en la matriz de permisos |
 
 ## Riesgos
 

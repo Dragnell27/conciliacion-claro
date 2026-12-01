@@ -18,7 +18,7 @@ coverage/
 next-env.d.ts
 
 # Datos del cliente cargados en local (nunca al repo)
-/data/
+data/
 /uploads/
 *.xls
 *.xlsx

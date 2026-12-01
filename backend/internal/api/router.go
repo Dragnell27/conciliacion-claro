@@ -11,6 +11,7 @@ import (
 
 	"conciliacion-claro/backend/internal/auth"
 	"conciliacion-claro/backend/internal/bancos"
+	"conciliacion-claro/backend/internal/cargas"
 	"conciliacion-claro/backend/internal/httpx"
 )
 
@@ -24,15 +25,19 @@ type Deps struct {
 	DB       Pinger
 	Auth     *auth.Handler
 	Bancos   bancos.Handler
+	Cargas   cargas.Handler
 	Origenes []string // orígenes del navegador autorizados a escribir (protección CSRF)
 }
 
-const maxCuerpo = 1 << 20 // 1 MB; las cargas de archivos tendrán su propio límite.
+const (
+	maxCuerpo  = 1 << 20 // 1 MB para cualquier petición
+	rutaCargar = "/api/v1/cargas"
+)
 
 // NewRouter arma el servidor. gin.New evita el logger por defecto para controlar qué se escribe en el log.
 func NewRouter(d Deps) *gin.Engine {
 	r := gin.New()
-	r.Use(gin.Recovery(), cabecerasAPI(), limitarCuerpo(maxCuerpo), exigirOrigen(d.Origenes))
+	r.Use(gin.Recovery(), cabecerasAPI(), limitarCuerpo(), exigirOrigen(d.Origenes))
 	_ = r.SetTrustedProxies(nil)
 
 	v1 := r.Group("/api/v1")
@@ -47,6 +52,12 @@ func NewRouter(d Deps) *gin.Engine {
 	conSesion.GET("/bancos/:id", d.Auth.RequierePermiso(auth.VerBancos), d.Bancos.Obtener)
 	conSesion.POST("/bancos", d.Auth.RequierePermiso(auth.EditarBancos), d.Bancos.Crear)
 	conSesion.PUT("/bancos/:id", d.Auth.RequierePermiso(auth.EditarBancos), d.Bancos.Actualizar)
+
+	conSesion.GET("/cargas", d.Auth.RequierePermiso(auth.VerCargas), d.Cargas.Listar)
+	conSesion.GET("/cargas/:id", d.Auth.RequierePermiso(auth.VerCargas), d.Cargas.Obtener)
+	conSesion.POST("/cargas", d.Auth.RequierePermiso(auth.CargarFuentes), d.Cargas.Cargar)
+	conSesion.POST("/cargas/:id/confirmar", d.Auth.RequierePermiso(auth.CargarFuentes), d.Cargas.Confirmar)
+	conSesion.POST("/cargas/:id/descartar", d.Auth.RequierePermiso(auth.CargarFuentes), d.Cargas.Descartar)
 	return r
 }
 
@@ -71,8 +82,14 @@ func cabecerasAPI() gin.HandlerFunc {
 	}
 }
 
-func limitarCuerpo(max int64) gin.HandlerFunc {
+// limitarCuerpo corta cualquier cuerpo de más de 1 MB, salvo la subida de archivos (25 MB y algo
+// de margen para los campos del formulario multipart).
+func limitarCuerpo() gin.HandlerFunc {
 	return func(c *gin.Context) {
+		max := int64(maxCuerpo)
+		if c.Request.Method == http.MethodPost && c.FullPath() == rutaCargar {
+			max = cargas.MaxArchivo + 1<<20
+		}
 		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, max)
 		c.Next()
 	}

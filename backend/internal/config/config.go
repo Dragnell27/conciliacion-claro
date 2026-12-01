@@ -13,6 +13,7 @@ type Config struct {
 	DatabaseURL  string
 	Origenes     []string // orígenes del navegador autorizados a escribir
 	CookieSegura bool     // true cuando se sirve por HTTPS
+	CargasDir    string   // carpeta donde se conservan los archivos originales cargados
 }
 
 // Load lee el entorno. DATABASE_URL es obligatoria. Por defecto: PORT 8090 y orígenes locales del frontend.
@@ -21,9 +22,13 @@ func Load() (Config, error) {
 		Port:         os.Getenv("PORT"),
 		DatabaseURL:  os.Getenv("DATABASE_URL"),
 		CookieSegura: os.Getenv("COOKIE_SECURE") == "true",
+		CargasDir:    os.Getenv("CARGAS_DIR"),
 	}
 	if c.Port == "" {
 		c.Port = "8090"
+	}
+	if c.CargasDir == "" {
+		c.CargasDir = "data/cargas"
 	}
 	if c.DatabaseURL == "" {
 		return Config{}, errors.New("falta la variable de entorno DATABASE_URL")

@@ -1,12 +1,18 @@
 "use client";
 
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { apiPost } from "@/lib/api";
+import { puede, ROL_ETIQUETA, type Permiso, type Yo } from "@/lib/sesion";
 import { cn } from "@/lib/utils";
 
 // Cada fase agrega aquí su pantalla cuando existe; no se listan rutas que no existen.
-const NAV = [{ href: "/", etiqueta: "Inicio" }];
+const NAV: { href: string; etiqueta: string; permiso?: Permiso }[] = [
+  { href: "/", etiqueta: "Inicio" },
+  { href: "/bancos", etiqueta: "Bancos", permiso: "bancos.ver" },
+];
 
 function Marca() {
   return (
@@ -18,8 +24,19 @@ function Marca() {
   );
 }
 
-export function Riel() {
+export function Riel({ yo }: { yo: Yo }) {
   const ruta = usePathname();
+  const router = useRouter();
+  const cliente = useQueryClient();
+  const salir = useMutation({
+    mutationFn: () => apiPost("/auth/logout"),
+    // Si la sesión ya había terminado el servidor responde 401: igual se sale.
+    onSettled: () => {
+      cliente.clear();
+      router.replace("/login");
+    },
+  });
+
   return (
     <aside className="sticky top-0 flex h-screen flex-col gap-5 bg-riel p-3.5 pt-5 text-riel-tinta max-md:static max-md:h-auto max-md:flex-row max-md:flex-wrap max-md:items-center">
       <div className="flex items-center gap-2.5 px-2 text-lg font-bold" translate="no">
@@ -27,8 +44,8 @@ export function Riel() {
         Cuadre
       </div>
       <nav aria-label="Principal" className="flex flex-col gap-0.5 max-md:flex-row">
-        {NAV.map((n) => {
-          const actual = ruta === n.href;
+        {NAV.filter((n) => !n.permiso || puede(yo, n.permiso)).map((n) => {
+          const actual = n.href === "/" ? ruta === "/" : ruta.startsWith(n.href);
           return (
             <Link
               key={n.href}
@@ -45,7 +62,14 @@ export function Riel() {
         })}
       </nav>
       <div className="mt-auto flex flex-col gap-2.5 text-[13px] text-riel-tenue max-md:mt-0 max-md:ml-auto max-md:flex-row max-md:items-center">
+        <div>
+          <strong className="block font-medium text-riel-tinta">{yo.nombre}</strong>
+          {ROL_ETIQUETA[yo.rol]}
+        </div>
         <ThemeToggle />
+        <button type="button" onClick={() => salir.mutate()} disabled={salir.isPending} className="text-left underline">
+          Cerrar sesión
+        </button>
       </div>
     </aside>
   );

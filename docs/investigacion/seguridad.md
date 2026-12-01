@@ -27,10 +27,13 @@ Base: OWASP Top 10:2025 y ASVS 5.0 (skill `owasp-security`). Esta lista traduce 
 - Toda celda de texto que empiece por `=`, `+`, `-`, `@`, tab o retorno se prefija con `'` al exportar. Ya existe la defensa en el módulo de referencia del panel (`ott-front`, rama `feat/cargas-manuales`); se copia y se prueba con casos.
 - Los IOU y la liquidación son salidas con formato fijo de Claro: la defensa no debe romper números legítimos negativos. Distinguir celdas numéricas (tipo número) de texto.
 
-### Autenticación y sesión (P0)
-- Contraseñas con bcrypt o argon2id; política mínima y bloqueo por intentos fallidos con limitador por IP y por usuario.
-- JWT de vida corta con refresh rotativo y revocable; no dejar el token de acceso en `localStorage` si se puede evitar: preferir cookie `HttpOnly` + `SameSite=Strict` + `Secure`. *Decisión pendiente*: el panel usa localStorage; aquí conviene mejorar porque el proceso es financiero.
-- Cierre de sesión por inactividad.
+### Autenticación y sesión (P0) — implementado en F2
+Decisión: **sesión en el servidor con cookie** en lugar de JWT. El token es aleatorio (32 bytes), solo se guarda su huella SHA-256 y la sesión se puede revocar al instante. Cookie `cuadre_sesion`: `HttpOnly`, `SameSite=Strict` y `Secure` cuando se sirve por HTTPS (`COOKIE_SECURE=true`). El JavaScript de la página nunca ve el token. Se descartó `localStorage` (como usa el panel) por ser un proceso financiero.
+- Contraseñas con bcrypt (coste 12), de 12 a 72 caracteres. Se rechaza más de 72 bytes en lugar de truncar en silencio.
+- Bloqueo de la cuenta 15 minutos tras 5 fallos y límite de 20 intentos por IP cada 15 minutos. La respuesta es idéntica ante usuario inexistente, clave errónea, cuenta inactiva o bloqueada, y se compara contra un hash señuelo para que el tiempo tampoco delate si el usuario existe.
+- Sesión: 30 minutos de inactividad y 12 horas como máximo absoluto.
+- CSRF: `SameSite=Strict` más validación del encabezado `Origin` en todo POST, PUT, PATCH y DELETE.
+- Si no se puede dejar constancia en la auditoría, el inicio de sesión no se completa.
 - 2FA: P2 (valorar según política de Claro).
 
 ### Autorización y aprobaciones (P0)

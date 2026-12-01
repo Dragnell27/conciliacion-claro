@@ -25,9 +25,21 @@ cd frontend && npm install && npm run build && npm start
 
 En Windows, si `next dev` da errores raros, usa `npm run build` y `npm start`. Pruebas del backend: `cd backend && go test ./...`.
 
+### Crear usuarios
+
+Mientras no exista la pantalla de usuarios, se crean con el comando `seed` (con las variables del `.env` exportadas):
+
+```bash
+cd backend
+go run ./cmd/seed                                   # administrador "admin"; la clave se genera y se muestra una sola vez
+CUADRE_ADMIN_PASSWORD='una-clave-de-12+' go run ./cmd/seed -usuario ana -nombre "Ana" -rol analista
+```
+
+Roles: `analista`, `jefa_tesoreria`, `gerente`, `administrador`. Solo el administrador edita bancos.
+
 ## Estado
 
-F0 (diseño y contexto) cerrada y F1 (esqueleto) lista: backend con `/api/v1/health`, migración 000001, frontend con el shell de Cuadre y tema claro/oscuro. Sigue F2 (login, roles y bancos); ver `docs/alcance-fases.md`.
+F0, F1 y F2 listas: login con sesión en cookie `HttpOnly`, cuatro roles con permisos aplicados en el servidor, auditoría que solo permite agregar, y parametrización de bancos con JEP sembrado. Sigue F3 (cargadores de JEP); ver `docs/alcance-fases.md`.
 
 ## Stack previsto
 

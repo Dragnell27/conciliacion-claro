@@ -1,4 +1,4 @@
-package api
+package httpx
 
 import (
 	"crypto/rand"
@@ -15,17 +15,18 @@ type errorBody struct {
 	Message string `json:"message"`
 }
 
-func writeError(c *gin.Context, status int, code, message string) {
+// WriteError responde con el formato estándar de error: código estable y mensaje apto para mostrar.
+func WriteError(c *gin.Context, status int, code, message string) {
 	c.AbortWithStatusJSON(status, gin.H{"error": errorBody{Code: code, Message: message}})
 }
 
-// writeInfraError responde un fallo de infraestructura (base, red, driver) sin
+// WriteInfraError responde un fallo de infraestructura (base, red, driver) sin
 // exponer el error: mensaje fijo con una referencia corta "(ref: xxxxxxxx)". El
 // detalle completo, con la misma referencia, queda solo en el log del servidor.
-func writeInfraError(c *gin.Context, code, message string, err error) {
+func WriteInfraError(c *gin.Context, code, message string, err error) {
 	ref := newErrorRef()
 	log.Printf("infra: ref=%s %s %s code=%s: %v", ref, c.Request.Method, c.Request.URL.Path, code, err)
-	writeError(c, http.StatusServiceUnavailable, code, fmt.Sprintf("%s (ref: %s)", message, ref))
+	WriteError(c, http.StatusServiceUnavailable, code, fmt.Sprintf("%s (ref: %s)", message, ref))
 }
 
 func newErrorRef() string {

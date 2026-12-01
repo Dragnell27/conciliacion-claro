@@ -4,9 +4,14 @@ package api
 import (
 	"context"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/gin-gonic/gin"
+
+	"conciliacion-claro/backend/internal/auth"
+	"conciliacion-claro/backend/internal/bancos"
+	"conciliacion-claro/backend/internal/httpx"
 )
 
 // Pinger lo implementa el pool de Postgres; permite probar sin base real.
@@ -14,15 +19,34 @@ type Pinger interface {
 	Ping(ctx context.Context) error
 }
 
-// NewRouter arma el servidor. gin.New evita el logger y el recovery por defecto
-// para controlar qué se escribe en el log.
-func NewRouter(db Pinger) *gin.Engine {
+// Deps reúne lo que el router necesita.
+type Deps struct {
+	DB       Pinger
+	Auth     *auth.Handler
+	Bancos   bancos.Handler
+	Origenes []string // orígenes del navegador autorizados a escribir (protección CSRF)
+}
+
+const maxCuerpo = 1 << 20 // 1 MB; las cargas de archivos tendrán su propio límite.
+
+// NewRouter arma el servidor. gin.New evita el logger por defecto para controlar qué se escribe en el log.
+func NewRouter(d Deps) *gin.Engine {
 	r := gin.New()
-	r.Use(gin.Recovery())
+	r.Use(gin.Recovery(), cabecerasAPI(), limitarCuerpo(maxCuerpo), exigirOrigen(d.Origenes))
 	_ = r.SetTrustedProxies(nil)
 
 	v1 := r.Group("/api/v1")
-	v1.GET("/health", health(db))
+	v1.GET("/health", health(d.DB))
+
+	v1.POST("/auth/login", d.Auth.Login)
+	conSesion := v1.Group("", d.Auth.RequiereSesion())
+	conSesion.POST("/auth/logout", d.Auth.Logout)
+	conSesion.GET("/auth/yo", d.Auth.Yo)
+
+	conSesion.GET("/bancos", d.Auth.RequierePermiso(auth.VerBancos), d.Bancos.Listar)
+	conSesion.GET("/bancos/:id", d.Auth.RequierePermiso(auth.VerBancos), d.Bancos.Obtener)
+	conSesion.POST("/bancos", d.Auth.RequierePermiso(auth.EditarBancos), d.Bancos.Crear)
+	conSesion.PUT("/bancos/:id", d.Auth.RequierePermiso(auth.EditarBancos), d.Bancos.Actualizar)
 	return r
 }
 
@@ -31,9 +55,42 @@ func health(db Pinger) gin.HandlerFunc {
 		ctx, cancel := context.WithTimeout(c.Request.Context(), 2*time.Second)
 		defer cancel()
 		if err := db.Ping(ctx); err != nil {
-			writeInfraError(c, "E503_DB", "La base de datos no responde", err)
+			httpx.WriteInfraError(c, "E503_DB", "La base de datos no responde", err)
 			return
 		}
 		c.JSON(http.StatusOK, gin.H{"status": "ok", "db": "ok"})
+	}
+}
+
+// cabecerasAPI evita que respuestas con datos del usuario se guarden en cachés.
+func cabecerasAPI() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Header("Cache-Control", "no-store")
+		c.Header("X-Content-Type-Options", "nosniff")
+		c.Next()
+	}
+}
+
+func limitarCuerpo(max int64) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, max)
+		c.Next()
+	}
+}
+
+// exigirOrigen rechaza escrituras (POST, PUT, PATCH, DELETE) cuyo Origin no sea uno de los autorizados.
+// Junto con la cookie SameSite=Strict cubre el CSRF: los navegadores siempre envían Origin al escribir.
+func exigirOrigen(permitidos []string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		switch c.Request.Method {
+		case http.MethodGet, http.MethodHead, http.MethodOptions:
+			c.Next()
+			return
+		}
+		if !slices.Contains(permitidos, c.GetHeader("Origin")) {
+			httpx.WriteError(c, http.StatusForbidden, "E403_ORIGEN", "La solicitud no viene de la aplicación.")
+			return
+		}
+		c.Next()
 	}
 }

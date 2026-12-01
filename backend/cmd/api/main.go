@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"conciliacion-claro/backend/internal/api"
+	"conciliacion-claro/backend/internal/auth"
+	"conciliacion-claro/backend/internal/bancos"
 	"conciliacion-claro/backend/internal/config"
 	"conciliacion-claro/backend/internal/db"
 )
@@ -34,9 +36,21 @@ func main() {
 	}
 	defer pool.Close()
 
+	router := api.NewRouter(api.Deps{
+		DB: pool,
+		Auth: &auth.Handler{
+			Store:        auth.PGStore{Pool: pool},
+			Audit:        pool,
+			CookieSegura: cfg.CookieSegura,
+			LimitePorIP:  auth.NewLimiter(20, 15*time.Minute),
+		},
+		Bancos:   bancos.Handler{Store: bancos.Store{Pool: pool}},
+		Origenes: cfg.Origenes,
+	})
+
 	srv := &http.Server{
 		Addr:              "127.0.0.1:" + cfg.Port,
-		Handler:           api.NewRouter(pool),
+		Handler:           router,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      60 * time.Second,

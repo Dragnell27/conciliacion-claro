@@ -3,7 +3,6 @@ import { Hanken_Grotesk, Spline_Sans_Mono } from "next/font/google";
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { Providers } from "@/components/providers";
-import { Riel } from "@/components/shell/riel";
 import "./globals.css";
 
 const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" });
@@ -17,20 +16,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="es" data-tema={tema} className={`${hanken.variable} ${splineMono.variable}`}>
       <body>
-        <a
-          href="#contenido"
-          className="absolute -top-12 left-2 z-10 rounded-control bg-marcador px-3.5 py-2 font-bold text-sobre-marcador focus:top-2"
-        >
-          Saltar al contenido
-        </a>
-        <Providers>
-          <div className="grid min-h-screen grid-cols-[232px_1fr] max-md:grid-cols-1">
-            <Riel />
-            <main id="contenido" className="min-w-0 px-9 pt-7 pb-14 max-md:px-4">
-              {children}
-            </main>
-          </div>
-        </Providers>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

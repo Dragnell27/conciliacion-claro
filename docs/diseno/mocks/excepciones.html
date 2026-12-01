@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123D38">
+<title>Excepciones - Cuadre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/cuadre.css">
+<script src="assets/cuadre.js"></script>
+</head>
+<body>
+<main data-pagina="excepciones.html">
+  <div class="cabecera">
+    <div>
+      <h1>Excepciones</h1>
+      <p>3 abiertas en Cooperativa JEP. Elige una para ver qué pasó y dejar constancia de lo que se hizo.</p>
+    </div>
+    <div class="acciones">
+      <div class="segmento" role="group" aria-label="Filtro por estado">
+        <button type="button" aria-pressed="true">Abiertas 3</button>
+        <button type="button" aria-pressed="false">Resueltas 12</button>
+        <button type="button" aria-pressed="false">Todas</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="rejilla dos" style="grid-template-columns:1.4fr 1fr">
+    <section class="panel" aria-label="Lista de excepciones">
+      <div class="tabla-caja">
+        <table>
+          <thead><tr><th>Referencia</th><th>Qué pasó</th><th class="num">Diferencia</th><th>Abierta</th><th>Responsable</th></tr></thead>
+          <tbody>
+            <tr class="sel"><td class="num" style="text-align:left">EX-0412</td><td><strong>Retención sin recibir</strong><div class="tenue pequeno">25/11, Tiempo aire</div></td><td class="num diff-exc">103,23</td><td>hace 6 días</td><td>Analista</td></tr>
+            <tr><td class="num" style="text-align:left">EX-0409</td><td><strong>Retención menor al esperado</strong><div class="tenue pequeno">24/11, Paquetes</div></td><td class="num diff-exc">4,50</td><td>hace 7 días</td><td>Analista</td></tr>
+            <tr><td class="num" style="text-align:left">EX-0408</td><td><strong>14 autorizaciones sin cruzar</strong><div class="tenue pequeno">24/11, archivo línea a línea</div></td><td class="num tenue">14 filas</td><td>hace 7 días</td><td>Sin asignar</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <aside class="panel detalle" aria-label="Detalle de EX-0412">
+      <header><h2>EX-0412: retención sin recibir</h2><span class="estado exc">Abierta</span></header>
+      <div class="cuerpo">
+        <div class="linea"><span>Esperado</span><span class="num">1.910,75</span></div>
+        <div class="linea"><span>Crédito recibido</span><span class="num">1.807,52</span></div>
+        <div class="linea"><span>Retención asociada</span><span class="num tenue">ninguna</span></div>
+        <div class="linea"><strong>Diferencia</strong><strong class="num" style="color:var(--exc)">103,23</strong></div>
+        <p class="tenue" style="margin:14px 0">El crédito coincide con lo esperado menos la retención. Falta el PDF de la retención que debió llegar por correo el 25/11.</p>
+        <div class="acciones" style="margin-bottom:18px">
+          <button class="btn" type="button">Ver filas de origen</button>
+          <button class="btn" type="button">Asociar PDF de retención</button>
+        </div>
+        <h3 style="margin-bottom:10px">Historial</h3>
+        <ol class="hilo">
+          <li><div class="quien">Sistema, 26/11 08:20</div>Se abrió la excepción por diferencia mayor a la tolerancia.</li>
+          <li><div class="quien">Analista, 27/11 09:05</div>Se pidió el PDF a Jefatura de Cuentas por pagar del banco.</li>
+        </ol>
+        <div class="campo" style="margin-top:16px"><label for="com">Comentario</label><textarea id="com" name="com" autocomplete="off" rows="3" placeholder="Ej.: Se pidió el PDF al banco…"></textarea></div>
+        <div class="acciones">
+          <button class="btn primario" type="button">Resolver excepción</button>
+          <button class="btn" type="button">Guardar comentario</button>
+        </div>
+        <p class="ayuda">Al resolver, queda registrado quién y cuándo. La cifra aprobada no cambia.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

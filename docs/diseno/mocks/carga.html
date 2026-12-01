@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123D38">
+<title>Cargas - Cuadre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/cuadre.css">
+<script src="assets/cuadre.js"></script>
+</head>
+<body>
+<main data-pagina="carga.html">
+  <div class="cabecera">
+    <div>
+      <h1>Cargas</h1>
+      <p>Sube cada fuente por banco y rango de fechas. Antes de guardar, revisas qué se leyó y qué falló.</p>
+    </div>
+    <div class="acciones">
+      <label class="solo-lector" for="banco">Banco</label>
+      <select id="banco" style="width:auto"><option>Cooperativa JEP</option></select>
+    </div>
+  </div>
+
+  <div class="rejilla iguales">
+    <section class="panel fuente" style="padding:18px" aria-labelledby="f1">
+      <h2 id="f1">Ventas del sistema de Claro (RCC de Axis)</h2>
+      <div class="zona lista" role="status">
+        <strong>RCC_COOPJEP_20261101_20261201.xls</strong>
+        <div class="tenue pequeno">2,4 MB, leído completo</div>
+      </div>
+      <button class="btn" type="button">Reemplazar archivo</button>
+    </section>
+
+    <section class="panel fuente" style="padding:18px" aria-labelledby="f2">
+      <h2 id="f2">Extracto del banco receptor</h2>
+      <div class="zona error" role="alert">
+        <strong>Falta la columna "Asignación"</strong>
+        <div class="pequeno" style="margin-top:4px">Sin asignación no se puede dar de baja el crédito en SAP. Descarga el extracto con esa columna y súbelo otra vez.</div>
+      </div>
+      <button class="btn" type="button">Subir otro archivo</button>
+    </section>
+
+    <section class="panel fuente" style="padding:18px" aria-labelledby="f3">
+      <h2 id="f3">Archivo línea a línea del banco</h2>
+      <div class="zona">
+        <strong>Arrastra el archivo aquí</strong>
+        <div class="tenue pequeno" style="margin-top:4px">Texto plano diario. Se quita la letra "C" de la autorización al leerlo.</div>
+      </div>
+      <button class="btn" type="button">Elegir archivo</button>
+    </section>
+
+    <section class="panel fuente" style="padding:18px" aria-labelledby="f4">
+      <h2 id="f4">Retenciones en PDF</h2>
+      <div class="zona">
+        <strong>Arrastra los PDF aquí</strong>
+        <div class="tenue pequeno" style="margin-top:4px">Número, fecha de emisión, base, impuesto y valor se leen de cada PDF.</div>
+      </div>
+      <button class="btn" type="button">Elegir archivos</button>
+    </section>
+  </div>
+
+  <section class="panel" style="margin-top:18px" aria-labelledby="t-lote">
+    <header>
+      <h2 id="t-lote">Qué se cargó: lote 2026-11-0007</h2>
+      <span class="estado ok">Leído sin errores</span>
+    </header>
+    <div class="cuerpo">
+      <div class="cifras" style="margin-bottom:18px">
+        <div><span class="v">66.412</span><span class="k">filas leídas</span></div>
+        <div><span class="v">01/11/2026 a 30/11/2026</span><span class="k">rango de fechas</span></div>
+        <div><span class="v">0</span><span class="k">filas con error</span></div>
+        <div><span class="v">2 columnas</span><span class="k">corregidas: fecha y hora separadas, coma decimal</span></div>
+      </div>
+      <div class="tabla-caja" style="max-height:none">
+        <table>
+          <thead><tr><th>Fecha</th><th>Hora</th><th>Autorización</th><th class="num">Valor</th><th>Teléfono</th><th>Producto</th></tr></thead>
+          <tbody>
+            <tr><td>30/11/2026</td><td>23:58:41</td><td class="num">5081274</td><td class="num">5,00</td><td class="num">09******12</td><td>Tiempo aire</td></tr>
+            <tr><td>30/11/2026</td><td>23:57:09</td><td class="num">5081260</td><td class="num">10,00</td><td class="num">09******84</td><td>Paquetes</td></tr>
+            <tr><td>30/11/2026</td><td>23:55:30</td><td class="num">5081241</td><td class="num">1,00</td><td class="num">09******47</td><td>Tiempo aire</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="acciones" style="margin-top:16px">
+        <button class="btn primario" type="button">Guardar lote</button>
+        <button class="btn" type="button">Descartar</button>
+      </div>
+      <p class="ayuda">Los teléfonos se muestran enmascarados. El archivo original se conserva con su huella digital.</p>
+    </div>
+  </section>
+</main>
+</body>
+</html>

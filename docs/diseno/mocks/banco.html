@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123D38">
+<title>Bancos - Cuadre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/cuadre.css">
+<script src="assets/cuadre.js"></script>
+</head>
+<body>
+<main data-pagina="banco.html">
+  <div class="cabecera">
+    <div>
+      <h1>Cooperativa JEP</h1>
+      <p>Los valores de esta pantalla gobiernan la conciliación del banco. Los marcados como por confirmar esperan datos de Claro.</p>
+    </div>
+    <div class="acciones">
+      <button class="btn" type="button">Ver historial de cambios</button>
+      <button class="btn primario" type="button">Guardar cambios</button>
+    </div>
+  </div>
+
+  <div class="rejilla iguales">
+    <section class="panel" aria-labelledby="b1">
+      <header><h2 id="b1">Identificación</h2></header>
+      <div class="cuerpo">
+        <div class="campo"><label for="c1">Código en Axis</label><input id="c1" name="c1" autocomplete="off" value="COOPJEP" class="num" style="text-align:left"></div>
+        <div class="campo"><label for="c2">Cuenta receptora</label><input id="c2" name="c2" autocomplete="off" value="Banco Guayaquil, cuenta de Claro"><div class="ayuda">Número de cuenta pendiente de Claro.</div></div>
+        <div class="campo"><label for="c3">Texto para buscar en el extracto</label><input id="c3" name="c3" autocomplete="off" value="COOP JEP"><div class="ayuda">Se filtra la columna Información adicional con este texto.</div></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="b2">
+      <header><h2 id="b2">Reglas de cálculo</h2></header>
+      <div class="cuerpo">
+        <div class="campo"><label for="r1">Comisión</label><input id="r1" name="r1" autocomplete="off" value="7 %" class="num"></div>
+        <div class="campo"><label for="r2">Tolerancia de diferencia (USD)</label><input id="r2" name="r2" autocomplete="off" value="0,05" class="num"></div>
+        <div class="campo"><label for="r3">Regla de dos créditos por día</label>
+          <select id="r3" name="r3" autocomplete="off"><option>El menor es Tiempo aire y el mayor es Paquetes</option><option>Identificar por el texto del extracto</option></select>
+          <div class="ayuda"><span class="estado ajuste" style="margin-right:6px">Por confirmar</span>Observada en JEP; falta validar en los otros bancos.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="b3">
+      <header><h2 id="b3">Archivo línea a línea</h2></header>
+      <div class="cuerpo">
+        <div class="campo"><label for="s1">Entrega</label><select id="s1" name="s1" autocomplete="off"><option>Carga manual (piloto)</option><option>SFTP</option></select></div>
+        <div class="campo"><label for="s2">Dígitos del monto y divisor</label><input id="s2" name="s2" autocomplete="off" value="13 dígitos: por confirmar; 14 dígitos: por confirmar"><div class="ayuda">Se definen con archivos de muestra del banco.</div></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="b4">
+      <header><h2 id="b4">Notificaciones</h2></header>
+      <div class="cuerpo">
+        <div class="campo"><label for="n1">Correo para la liquidación</label><input id="n1" name="n1" autocomplete="off" type="email" placeholder="Ej.: tesoreria@banco.ejemplo…"></div>
+        <div class="campo"><label for="n2">Correo para retenciones</label><input id="n2" name="n2" autocomplete="off" type="email" placeholder="Ej.: retenciones@banco.ejemplo…"></div>
+        <p class="ayuda">Las credenciales de SFTP, SAP y DocuSign no se guardan aquí: viven en la bóveda.</p>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

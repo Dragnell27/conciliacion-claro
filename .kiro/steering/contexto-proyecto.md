@@ -6,6 +6,8 @@ inclusion: always
 
 Antes de cualquier tarea, lee el contexto completo de traspaso: #[[file:docs/CONTEXTO.md]]
 
+Alcance, fases y diseño acordados: #[[file:docs/alcance-fases.md]] y #[[file:docs/diseno/sistema-visual.md]]. Seguridad: #[[file:docs/investigacion/seguridad.md]].
+
 Reglas fijas:
 - Responde y haz commits en español. Push solo con OK explícito del usuario y con la cuenta Dragnell27.
 - Cero código muerto: al quitar algo, elimina toda la cadena (UI, handlers, estado, endpoints, imports) y reporta archivos tocados, funciones borradas y dependencias limpiadas.

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123D38">
+<title>Ingresar - Cuadre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/cuadre.css">
+<script src="assets/cuadre.js"></script>
+</head>
+<body>
+<div class="login">
+  <div class="lado">
+    <div class="marca" translate="no" style="padding:0"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 11h14M7 17h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10 16l3 3 6-8" stroke="#F2D13A" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Cuadre</div>
+    <div>
+      <div id="mes" class="mes" aria-hidden="true"></div>
+      <p style="margin-top:22px;font-size:20px;max-width:26ch">Cada día del mes, a cero.</p>
+    </div>
+    <p class="pequeno" style="color:var(--riel-tenue)">Conciliación, compensación y liquidación con trazabilidad hasta el archivo de origen.</p>
+  </div>
+  <div class="formulario">
+    <form action="index.html" novalidate>
+      <h1>Ingresar</h1>
+      <p class="tenue" style="margin-bottom:22px">Usa tu usuario de Tesorería.</p>
+      <div class="error-form" role="alert">Usuario o contraseña incorrectos. Revisa los datos e inténtalo de nuevo.</div>
+      <div class="campo"><label for="u">Usuario</label><input id="u" name="username" autocomplete="username" spellcheck="false" value="analista.tesoreria"></div>
+      <div class="campo"><label for="p">Contraseña</label><input id="p" name="password" type="password" autocomplete="current-password"></div>
+      <button class="btn primario" style="width:100%;justify-content:center" type="submit">Ingresar</button>
+      <p class="ayuda" style="margin-top:14px">Tras 5 intentos fallidos la cuenta se bloquea 15 minutos.</p>
+    </form>
+  </div>
+</div>
+</body>
+</html>

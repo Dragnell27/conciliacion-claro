@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123D38">
+<title>Inicio - Cuadre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/cuadre.css">
+<script src="assets/cuadre.js"></script>
+</head>
+<body>
+<main data-pagina="index.html">
+  <div class="cabecera">
+    <div>
+      <h1>Martes 1 de diciembre</h1>
+      <p>Hay un día por conciliar y 3 excepciones abiertas. La liquidación de noviembre se puede preparar cuando cierre la conciliación.</p>
+    </div>
+    <div class="acciones">
+      <a class="btn" href="carga.html">Cargar archivo</a>
+      <a class="btn primario" href="conciliacion.html">Conciliar 30 de noviembre</a>
+    </div>
+  </div>
+
+  <div class="rejilla dos">
+    <section class="panel" aria-labelledby="t-jep">
+      <header>
+        <h2 id="t-jep">Cooperativa JEP, noviembre de 2026</h2>
+        <span class="tenue pequeno">Paga por Banco Guayaquil</span>
+      </header>
+      <div class="cuerpo">
+        <div class="rejilla iguales" style="align-items:start">
+          <div>
+            <div id="mes" class="mes"></div>
+            <div class="leyenda">
+              <span class="l-ok">Conciliado</span>
+              <span class="l-ajuste">Agrupado o con ajuste</span>
+              <span class="l-exc">Excepción</span>
+              <span class="l-proceso">Por conciliar</span>
+            </div>
+          </div>
+          <div class="cifras" style="flex-direction:column;gap:18px">
+            <div><span class="v">29 de 30</span><span class="k">días con ventas cargadas</span></div>
+            <div><span class="v">USD 1.833,80</span><span class="k">retenciones asociadas del 23 al 30 de noviembre</span></div>
+            <div><span class="v" style="color:var(--exc)">USD 107,73</span><span class="k">diferencia sin explicar en excepciones</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="t-pend">
+      <header><h2 id="t-pend">Requiere acción hoy</h2></header>
+      <ul class="pendientes">
+        <li>
+          <div><div class="t">Retención del 25 de noviembre sin recibir</div><div class="tenue pequeno">Tiempo aire, diferencia de USD 103,23</div></div>
+          <a class="btn" href="excepciones.html">Abrir</a>
+        </li>
+        <li>
+          <div><div class="t">Retención menor en 24 de noviembre</div><div class="tenue pequeno">Paquetes, diferencia de USD 4,50</div></div>
+          <a class="btn" href="excepciones.html">Abrir</a>
+        </li>
+        <li>
+          <div><div class="t">14 autorizaciones sin cruzar con el archivo del banco</div><div class="tenue pequeno">Archivo línea a línea del 24 de noviembre</div></div>
+          <a class="btn" href="excepciones.html">Abrir</a>
+        </li>
+        <li>
+          <div><div class="t">Conciliación de noviembre espera a la jefa</div><div class="tenue pequeno">Se habilita al cerrar las excepciones</div></div>
+          <span class="estado proceso">Pendiente</span>
+        </li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="panel" style="margin-top:18px" aria-labelledby="t-bancos">
+    <header><h2 id="t-bancos">Bancos y cooperativas</h2><a class="btn" href="banco.html">Configurar banco</a></header>
+    <div class="tabla-caja" style="max-height:none">
+      <table>
+        <thead><tr><th>Banco</th><th>Estado del mes</th><th class="num">Excepciones</th><th>Última carga</th></tr></thead>
+        <tbody>
+          <tr class="hoy"><td><strong>Cooperativa JEP</strong></td><td><span class="estado exc">Con excepciones</span></td><td class="num">3</td><td>30 de nov, 08:12</td></tr>
+          <tr><td class="tenue">Ocho bancos restantes</td><td colspan="3" class="tenue">Se agregan desde Bancos cuando Claro confirme su layout y reglas.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

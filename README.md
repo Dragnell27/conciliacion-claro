@@ -5,9 +5,15 @@ Solución dedicada para automatizar la conciliación diaria, la compensación co
 - Contexto completo y decisiones: [docs/CONTEXTO.md](docs/CONTEXTO.md)
 - Alcance del cliente: [docs/alcance/](docs/alcance/)
 
+## Documentación
+
+- Alcance y fases a congelar antes de codificar: [docs/alcance-fases.md](docs/alcance-fases.md)
+- Investigación: [skills](docs/investigacion/skills.md), [seguridad](docs/investigacion/seguridad.md), [UI/UX de conciliación](docs/investigacion/ui-ux-conciliacion.md)
+- Sistema visual y mocks (abrir `docs/diseno/mocks/index.html`; añade `?tema=claro` u `?tema=oscuro`): [docs/diseno/sistema-visual.md](docs/diseno/sistema-visual.md)
+
 ## Estado
 
-Repositorio inicializado. El desarrollo todavía no arranca; la primera tarea está descrita en la sección 7 de `docs/CONTEXTO.md`.
+Fase F0 (diseño y contexto). El desarrollo todavía no arranca; la primera tarea de código está descrita en la sección 7 de `docs/CONTEXTO.md` y en la fase F1 de `docs/alcance-fases.md`.
 
 ## Stack previsto
 

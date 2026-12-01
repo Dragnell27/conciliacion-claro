@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123D38">
+<title>Aprobaciones - Cuadre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/cuadre.css">
+<script src="assets/cuadre.js"></script>
+</head>
+<body>
+<main data-pagina="aprobaciones.html">
+  <div class="cabecera">
+    <div>
+      <h1>Aprobaciones de noviembre</h1>
+      <p>Cada etapa se aprueba en orden. Una etapa aprobada no se edita; si hay que corregir, se crea una versión nueva con el motivo.</p>
+    </div>
+  </div>
+
+  <div class="pasos">
+    <section class="panel paso" aria-labelledby="p1">
+      <div>
+        <h2 id="p1">Conciliación diaria</h2>
+        <p class="tenue">29 días conciliados y 3 excepciones abiertas. No se puede aprobar hasta cerrarlas.</p>
+        <div class="firmas"><span class="firma">Analista: prepara</span><span class="firma">Jefa de Tesorería: aprueba</span></div>
+      </div>
+      <button class="btn primario" type="button" disabled>Aprobar conciliación</button>
+    </section>
+
+    <section class="panel paso bloqueado" aria-labelledby="p2">
+      <div>
+        <h2 id="p2">Compensación contable (layout IOU)</h2>
+        <p class="tenue">Se genera con los créditos, sus asignaciones y las retenciones. Diferencias hasta USD 0,10 van a la cuenta de ajuste.</p>
+        <div class="firmas"><span class="firma">Analista: genera</span><span class="firma">Jefa de Tesorería: aprueba</span><span class="firma">Contabilidad: registra en SAP</span></div>
+      </div>
+      <span class="estado proceso">Espera la etapa anterior</span>
+    </section>
+
+    <section class="panel paso bloqueado" aria-labelledby="p3">
+      <div>
+        <h2 id="p3">Liquidación al banco</h2>
+        <p class="tenue">Detalle diario, subtotal, comisión de JEP (7 %), IVA y total. Se envía en PDF con un día de plazo para la factura.</p>
+        <div class="firmas"><span class="firma">Analista</span><span class="firma">Jefa de Tesorería</span><span class="firma">Gerente</span></div>
+      </div>
+      <span class="estado proceso">Espera la etapa anterior</span>
+    </section>
+
+    <section class="panel paso bloqueado" aria-labelledby="p4">
+      <div>
+        <h2 id="p4">Formulario FI y DocuSign</h2>
+        <p class="tenue">Se valida la factura contra la liquidación y contra la provisión de SAP. Orden de firma: FI, factura, liquidación.</p>
+        <div class="firmas"><span class="firma">Analista</span><span class="firma">Gerente</span><span class="firma">Director financiero</span></div>
+      </div>
+      <span class="estado proceso">Espera la etapa anterior</span>
+    </section>
+  </div>
+  <p class="ayuda" style="margin-top:12px">Los firmantes de cada etapa se pueden cambiar en Bancos. Hoy se muestran según las reglas del documento de alcance, que difieren del proceso actual y están por confirmar con Claro.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123D38">
+<title>Conciliación - Cuadre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/cuadre.css">
+<script src="assets/cuadre.js"></script>
+</head>
+<body>
+<main data-pagina="conciliacion.html">
+  <div class="cabecera">
+    <div>
+      <h1>Conciliación de Cooperativa JEP</h1>
+      <p>Esperado menos crédito menos retención debe dar cero. La diferencia es la columna que decide.</p>
+    </div>
+    <div class="acciones">
+      <div class="segmento" data-densidad-control role="group" aria-label="Densidad de la tabla">
+        <button type="button" data-valor="comoda" aria-pressed="true">Cómoda</button>
+        <button type="button" data-valor="compacta" aria-pressed="false">Compacta</button>
+      </div>
+      <button class="btn" type="button">Exportar a Excel</button>
+    </div>
+  </div>
+
+  <section class="panel" aria-label="Resumen del mes">
+    <div class="cuerpo">
+      <div class="cifras">
+        <div><span class="v">USD 35.890,75</span><span class="k">esperado en las filas con crédito</span></div>
+        <div><span class="v">USD 33.949,22</span><span class="k">créditos recibidos</span></div>
+        <div><span class="v">USD 1.833,80</span><span class="k">retenciones recibidas</span></div>
+        <div><span class="v" style="color:var(--exc)">USD 107,73</span><span class="k">diferencia en 2 filas</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" style="margin-top:18px" aria-label="Detalle por día y producto">
+    <div class="tabla-caja">
+      <table>
+        <thead>
+          <tr><th>Ventas del</th><th>Acreditado el</th><th>Producto</th><th class="num">Esperado</th><th class="num">Crédito</th><th class="num">Retención</th><th class="num">Diferencia</th><th>Escenario</th><th>Estado</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>27 al 29/11</td><td>30/11</td><td>Tiempo aire</td><td class="num">5.120,44</td><td class="num">4.843,66</td><td class="num">276,78</td><td class="num diff-cero">0,00</td><td>Fin de semana</td><td><span class="estado ajuste">Agrupado</span></td></tr>
+          <tr><td>27 al 29/11</td><td>30/11</td><td>Paquetes</td><td class="num">11.874,20</td><td class="num">11.231,40</td><td class="num">642,80</td><td class="num diff-cero">0,00</td><td>Fin de semana</td><td><span class="estado ajuste">Agrupado</span></td></tr>
+          <tr><td>26/11</td><td>26/11</td><td>Tiempo aire</td><td class="num">1.842,36</td><td class="num">1.742,19</td><td class="num">100,17</td><td class="num diff-cero">0,00</td><td>Pago exacto</td><td><span class="estado ok">Conciliado</span></td></tr>
+          <tr><td>26/11</td><td>26/11</td><td>Paquetes</td><td class="num">4.210,50</td><td class="num">3.983,12</td><td class="num">227,38</td><td class="num diff-cero">0,00</td><td>Pago exacto</td><td><span class="estado ok">Conciliado</span></td></tr>
+          <tr class="sel"><td>25/11</td><td>25/11</td><td>Tiempo aire</td><td class="num">1.910,75</td><td class="num">1.807,52</td><td class="num tenue">sin recibir</td><td class="num diff-exc">103,23</td><td>Retención pendiente</td><td><span class="estado exc">Excepción</span></td></tr>
+          <tr><td>25/11</td><td>25/11</td><td>Paquetes</td><td class="num">3.402,10</td><td class="num">3.218,01</td><td class="num">184,09</td><td class="num diff-cero">0,00</td><td>Pago exacto</td><td><span class="estado ok">Conciliado</span></td></tr>
+          <tr><td>24/11</td><td>24/11</td><td>Tiempo aire</td><td class="num">1.775,30</td><td class="num">1.679,31</td><td class="num">95,99</td><td class="num diff-cero">0,00</td><td>Pago exacto</td><td><span class="estado ok">Conciliado</span></td></tr>
+          <tr><td>24/11</td><td>24/11</td><td>Paquetes</td><td class="num">3.960,00</td><td class="num">3.745,60</td><td class="num">209,90</td><td class="num diff-exc">4,50</td><td>Retención menor</td><td><span class="estado exc">Excepción</span></td></tr>
+          <tr><td>23/11</td><td>23/11</td><td>Tiempo aire</td><td class="num">1.795,10</td><td class="num">1.690,00 + 8,41</td><td class="num">96,69</td><td class="num diff-cero">0,00</td><td>Crédito de ajuste</td><td><span class="estado ajuste">Ajustado</span></td></tr>
+          <tr><td>30/11</td><td class="tenue">1/12 esperado</td><td>Tiempo aire</td><td class="num">1.905,20</td><td class="num tenue">sin recibir</td><td class="num tenue">sin recibir</td><td class="num tenue">-</td><td>Crédito aún no llega</td><td><span class="estado proceso">Pendiente</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <p class="ayuda" style="margin-top:10px">Cada cifra enlaza a su fila de origen en el lote cargado. Tolerancia de diferencia configurada: USD 0,05.</p>
+</main>
+</body>
+</html>

@@ -26,7 +26,7 @@ Cada fase termina con un criterio de salida comprobable y se revisa con `owasp-s
 | Fase | Contenido | Salida |
 |---|---|---|
 | **F0 Diseño y contexto** (esta sesión) | Investigación de skills, seguridad y UI/UX; sistema visual; mocks; este alcance | Documentos en `docs/` y mocks aprobados por el usuario |
-| **F1 Esqueleto** | `backend/` (Go + Gin) y `frontend/` (Next.js), Docker con Postgres en 5435, migraciones desde 000001, `.env.example`, tokens de Cuadre en Tailwind v4 y shadcn, claro y oscuro | `docker compose up` levanta todo; la pantalla de inicio se ve como el mock |
+| **F1 Esqueleto** (hecha) | `backend/` (Go + Gin + pgx, sin ORM), `frontend/` (Next.js 15 + Tailwind v4), Postgres en Docker en 5435, migraciones desde 000001, `.env.example`, tokens de Cuadre, claro y oscuro | Postgres por Docker; backend y frontend se ejecutan en local (los Dockerfiles se difieren a la fase de despliegue). La pantalla de inicio se ve como el mock y muestra el estado real de la API y la base |
 | **F2 Acceso y bancos** | Login, roles, RBAC en servidor, auditoría append-only, parametrización de banco (RF-01) con JEP | Un usuario por rol; pruebas negativas de autorización pasan |
 | **F3 Cargadores JEP** | RCC y extracto con contrato de columnas configurable, normalización, pantalla "qué se cargó", huella del archivo y detección de duplicados | Un archivo de muestra por fuente se carga y se reporta bien; archivo inválido se rechaza con mensaje útil |
 | **F4 Conciliación diaria** | Esperado (RF-03), asignación de créditos (RF-04), escenarios (RF-05), retenciones (RF-06), cruce línea a línea (RF-07), excepciones (RF-08) y tablero (RF-14) | Un mes de JEP coincide con el papel de trabajo del analista |

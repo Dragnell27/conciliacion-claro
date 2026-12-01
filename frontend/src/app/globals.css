@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/* Cuadre: tokens del sistema visual (docs/diseno/sistema-visual.md). */
+:root {
+  --lienzo: #e8edeb;
+  --superficie: #f7f9f8;
+  --superficie-2: #eff3f1;
+  --borde: #ccd6d2;
+  --tinta: #16211f;
+  --tinta-2: #4b5b57;
+  --primario: #123d38;
+  --sobre-primario: #f7f9f8;
+  --riel: #123d38;
+  --riel-tinta: #ddeae6;
+  --riel-tenue: #9db8b1;
+  --marcador: #f2d13a;
+  --sobre-marcador: #16211f;
+  --ok: #1b7a4b;
+  --ok-fondo: #dcefe3;
+  --proceso: #3f55a0;
+  --proceso-fondo: #e1e6f6;
+  --ajuste: #8a5a00;
+  --ajuste-fondo: #fbefc8;
+  --exc: #b3261e;
+  --exc-fondo: #f8dedb;
+}
+
+[data-tema="oscuro"] {
+  --lienzo: #0d1413;
+  --superficie: #141d1b;
+  --superficie-2: #1a2523;
+  --borde: #2a3a37;
+  --tinta: #e6eeeb;
+  --tinta-2: #a5b5b0;
+  --primario: #9ed8cb;
+  --sobre-primario: #0d1413;
+  --riel: #0a100f;
+  --riel-tinta: #ddeae6;
+  --riel-tenue: #7f9791;
+  --ok: #6fcb98;
+  --ok-fondo: #173326;
+  --proceso: #9db0f2;
+  --proceso-fondo: #1d2744;
+  --ajuste: #f2c65a;
+  --ajuste-fondo: #3a2e0e;
+  --exc: #ff8a80;
+  --exc-fondo: #3e1b18;
+}
+
+@theme inline {
+  --color-lienzo: var(--lienzo);
+  --color-superficie: var(--superficie);
+  --color-superficie-2: var(--superficie-2);
+  --color-borde: var(--borde);
+  --color-tinta: var(--tinta);
+  --color-tinta-2: var(--tinta-2);
+  --color-primario: var(--primario);
+  --color-sobre-primario: var(--sobre-primario);
+  --color-riel: var(--riel);
+  --color-riel-tinta: var(--riel-tinta);
+  --color-riel-tenue: var(--riel-tenue);
+  --color-marcador: var(--marcador);
+  --color-sobre-marcador: var(--sobre-marcador);
+  --color-ok: var(--ok);
+  --color-ok-fondo: var(--ok-fondo);
+  --color-proceso: var(--proceso);
+  --color-proceso-fondo: var(--proceso-fondo);
+  --color-ajuste: var(--ajuste);
+  --color-ajuste-fondo: var(--ajuste-fondo);
+  --color-exc: var(--exc);
+  --color-exc-fondo: var(--exc-fondo);
+  --font-sans: var(--font-hanken), "Segoe UI", system-ui, sans-serif;
+  --font-mono: var(--font-spline-mono), ui-monospace, Consolas, monospace;
+  --radius-control: 6px;
+  --radius-panel: 10px;
+}
+
+html { color-scheme: light; }
+html[data-tema="oscuro"] { color-scheme: dark; }
+
+body {
+  background: var(--lienzo);
+  color: var(--tinta);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+h1, h2, h3 { text-wrap: balance; }
+a, button, select { touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--marcador); outline-offset: 2px; border-radius: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

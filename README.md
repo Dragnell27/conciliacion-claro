@@ -11,9 +11,23 @@ Solución dedicada para automatizar la conciliación diaria, la compensación co
 - Investigación: [skills](docs/investigacion/skills.md), [seguridad](docs/investigacion/seguridad.md), [UI/UX de conciliación](docs/investigacion/ui-ux-conciliacion.md)
 - Sistema visual y mocks (abrir `docs/diseno/mocks/index.html`; añade `?tema=claro` u `?tema=oscuro`): [docs/diseno/sistema-visual.md](docs/diseno/sistema-visual.md)
 
+## Cómo levantarlo en local
+
+Requiere Docker, Go 1.25 y Node 22. Puertos: backend 8090, frontend 3010, Postgres 5435 (todos solo en 127.0.0.1).
+
+```bash
+cp .env.example .env            # cambia DB_PASSWORD y la misma clave dentro de DATABASE_URL
+docker compose up -d db         # Postgres propio
+set -a && . ./.env && set +a    # exporta las variables (en PowerShell, define cada una con $env:)
+cd backend && go run ./cmd/api  # aplica las migraciones al arrancar
+cd frontend && npm install && npm run build && npm start
+```
+
+En Windows, si `next dev` da errores raros, usa `npm run build` y `npm start`. Pruebas del backend: `cd backend && go test ./...`.
+
 ## Estado
 
-Fase F0 (diseño y contexto). El desarrollo todavía no arranca; la primera tarea de código está descrita en la sección 7 de `docs/CONTEXTO.md` y en la fase F1 de `docs/alcance-fases.md`.
+F0 (diseño y contexto) cerrada y F1 (esqueleto) lista: backend con `/api/v1/health`, migración 000001, frontend con el shell de Cuadre y tema claro/oscuro. Sigue F2 (login, roles y bancos); ver `docs/alcance-fases.md`.
 
 ## Stack previsto
 

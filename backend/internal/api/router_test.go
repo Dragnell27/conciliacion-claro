@@ -95,3 +95,16 @@ func TestIPDelClienteSoloDesdeProxyDeConfianza(t *testing.T) {
 		t.Errorf("sin encabezado queda la IP de conexión, obtuve %q", got)
 	}
 }
+
+func TestTextoMalCodificadoSeRechaza(t *testing.T) {
+	h := router(fakeDB{})
+	w := httptest.NewRecorder()
+	// "segregación" con la ó en Windows-1252 (0xF3): no es UTF-8 válido.
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/login", strings.NewReader("{\"usuario\":\"segregaci\xf3n\",\"clave\":\"x\"}"))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Origin", "http://127.0.0.1:3010")
+	h.ServeHTTP(w, req)
+	if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "E400_CODIFICACION") {
+		t.Fatalf("esperaba 400 por codificación, obtuve %d %s", w.Code, w.Body)
+	}
+}

@@ -42,6 +42,8 @@ type Documento struct {
 	PreparadoPorID  string          `json:"preparado_por_id"`
 	PreparadoEn     time.Time       `json:"preparado_en"`
 	MotivoAnulacion *string         `json:"motivo_anulacion"`
+	AnuladoPor      *string         `json:"anulado_por"`
+	AnuladoEn       *time.Time      `json:"anulado_en"`
 	Aprobaciones    []Aprobacion    `json:"aprobaciones"`
 	Faltan          []auth.Rol      `json:"faltan"`
 }

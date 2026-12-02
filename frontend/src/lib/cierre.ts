@@ -16,6 +16,8 @@ export type Documento = {
   preparado_por_id: string;
   preparado_en: string;
   motivo_anulacion: string | null;
+  anulado_por: string | null;
+  anulado_en: string | null;
   aprobaciones: { rol: Rol; usuario: string; aprobado_en: string }[];
   faltan: Rol[];
 };

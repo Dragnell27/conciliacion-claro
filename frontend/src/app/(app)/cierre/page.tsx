@@ -153,7 +153,8 @@ function Bloque({ etapa, producto, bloqueo, a, extra, antesDePreparar }: {
           <ul className="mt-1.5 flex flex-col gap-1">
             {anulados.map((x) => (
               <li key={x.id}>
-                {fechaHora(x.preparado_en)}, {x.preparado_por}: {x.motivo_anulacion}
+                Preparada por {x.preparado_por} el {fechaHora(x.preparado_en)}; anulada por {x.anulado_por ?? "el sistema"}
+                {x.anulado_en && ` el ${fechaHora(x.anulado_en)}`}, con el motivo: {x.motivo_anulacion}
               </li>
             ))}
           </ul>

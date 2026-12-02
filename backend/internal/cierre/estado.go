@@ -34,8 +34,8 @@ func (s Store) Estado(ctx context.Context, bancoID string, mes time.Time) (Resum
 		return Resumen{}, ErrNoEncontrado
 	}
 	rows, err := s.Pool.Query(ctx, `SELECT d.id::text, d.etapa, d.producto, d.contenido, d.formato, encode(d.sha256, 'hex'), d.estado,
-		u.nombre, u.id::text, d.preparado_en, d.motivo_anulacion
-		FROM documentos d JOIN usuarios u ON u.id = d.preparado_por
+		u.nombre, u.id::text, d.preparado_en, d.motivo_anulacion, an.nombre, d.anulado_en
+		FROM documentos d JOIN usuarios u ON u.id = d.preparado_por LEFT JOIN usuarios an ON an.id = d.anulado_por
 		WHERE d.banco_id = $1::uuid AND d.mes = $2
 		ORDER BY d.estado = 'anulado', d.preparado_en DESC`, bancoID, inicioMes(mes))
 	if err != nil {
@@ -44,7 +44,7 @@ func (s Store) Estado(ctx context.Context, bancoID string, mes time.Time) (Resum
 	docs, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (Documento, error) {
 		var d Documento
 		return d, r.Scan(&d.ID, &d.Etapa, &d.Producto, &d.Contenido, &d.Formato, &d.SHA256, &d.Estado, &d.PreparadoPor, &d.PreparadoPorID,
-			&d.PreparadoEn, &d.MotivoAnulacion)
+			&d.PreparadoEn, &d.MotivoAnulacion, &d.AnuladoPor, &d.AnuladoEn)
 	})
 	if err != nil {
 		return Resumen{}, fmt.Errorf("leer documentos: %w", err)

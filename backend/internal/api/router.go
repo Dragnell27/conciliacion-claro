@@ -2,11 +2,15 @@
 package api
 
 import (
+	"bytes"
 	"context"
 	"fmt"
+	"io"
 	"net/http"
 	"slices"
+	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/gin-gonic/gin"
 
@@ -43,7 +47,7 @@ const (
 // NewRouter arma el servidor. gin.New evita el logger por defecto para controlar qué se escribe en el log.
 func NewRouter(d Deps) *gin.Engine {
 	r := gin.New()
-	r.Use(gin.Recovery(), cabecerasAPI(), limitarCuerpo(), exigirOrigen(d.Origenes))
+	r.Use(gin.Recovery(), cabecerasAPI(), limitarCuerpo(), exigirOrigen(d.Origenes), exigirUTF8())
 	// La IP del cliente sale de X-Forwarded-For solo si la petición llega de un proxy de confianza
 	// (el servidor de Next en la misma máquina). Sin esto, el límite de intentos de acceso sería
 	// global y la auditoría registraría siempre la IP del proxy.
@@ -131,6 +135,29 @@ func limitarCuerpo() gin.HandlerFunc {
 			max = cargas.MaxArchivo + 1<<20
 		}
 		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, max)
+		c.Next()
+	}
+}
+
+// exigirUTF8 rechaza cuerpos JSON que no sean UTF-8 válido. Sin esto, el decodificador de Go
+// reemplaza en silencio los bytes inválidos por "�" y el texto se guarda dañado (por ejemplo, una
+// "ó" enviada en Windows-1252 desde una herramienta mal configurada).
+func exigirUTF8() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if c.Request.Body == nil || !strings.HasPrefix(c.ContentType(), "application/json") {
+			c.Next()
+			return
+		}
+		cuerpo, err := io.ReadAll(c.Request.Body)
+		if err != nil {
+			httpx.WriteError(c, http.StatusRequestEntityTooLarge, "E413_CUERPO", "La solicitud es demasiado grande.")
+			return
+		}
+		if !utf8.Valid(cuerpo) {
+			httpx.WriteError(c, http.StatusBadRequest, "E400_CODIFICACION", "El texto tiene caracteres con una codificación no válida. Escríbelo de nuevo.")
+			return
+		}
+		c.Request.Body = io.NopCloser(bytes.NewReader(cuerpo))
 		c.Next()
 	}
 }

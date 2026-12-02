@@ -42,10 +42,10 @@ func normalizar(s string) string {
 
 var errNumero = errors.New("no es un número")
 
-// parseCentavos convierte un importe a centavos sin pasar por float. Acepta punto o
+// ParseCentavos convierte un importe a centavos sin pasar por float. Acepta punto o
 // coma decimal, separadores de miles, "$", "USD", negativos con signo o entre paréntesis.
 // Con un solo separador se asume decimal: Axis exporta con punto decimal.
-func parseCentavos(s string) (int64, error) {
+func ParseCentavos(s string) (int64, error) {
 	t := strings.TrimSpace(strings.NewReplacer("$", "", "USD", "", "usd", "", " ", "", " ", "").Replace(s))
 	if t == "" {
 		return 0, errNumero

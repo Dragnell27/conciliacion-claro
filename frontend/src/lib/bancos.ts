@@ -14,6 +14,9 @@ export type Banco = {
   correo_liquidacion: string | null;
   correo_retenciones: string | null;
   activo: boolean;
+  iva_pct: number;
+  ret_renta_pct: number;
+  ret_iva_pct: number;
 };
 
 export type BancoEntrada = Omit<Banco, "id">;

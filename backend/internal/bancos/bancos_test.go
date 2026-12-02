@@ -6,7 +6,8 @@ import (
 )
 
 func entradaValida() Entrada {
-	return Entrada{Nombre: "Cooperativa JEP", CodigoAxis: "coopjep", ToleranciaUSD: 0.05,
+	iva, rr, ri := 15.0, 2.75, 20.0
+	return Entrada{Nombre: "Cooperativa JEP", CodigoAxis: "coopjep", ToleranciaUSD: 0.05, IVAPct: &iva, RetRentaPct: &rr, RetIVAPct: &ri,
 		ReglaDosCreditos: "menor_tiempo_aire", EntregaLinea: "manual", Activo: true}
 }
 
@@ -33,7 +34,7 @@ func TestValidarRechaza(t *testing.T) {
 		ReglaDosCreditos: "inventada", EntregaLinea: "ftp", Divisor13Digitos: &cero}
 	p := e.Validar()
 	for _, campo := range []string{"nombre", "codigo_axis", "correo_liquidacion", "comision_pct", "tolerancia_usd",
-		"regla_dos_creditos", "entrega_linea", "divisor_13_digitos"} {
+		"regla_dos_creditos", "entrega_linea", "divisor_13_digitos", "iva_pct", "ret_renta_pct", "ret_iva_pct"} {
 		if p[campo] == "" {
 			t.Errorf("debía rechazar %s", campo)
 		}

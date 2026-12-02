@@ -25,6 +25,9 @@ const VACIO: Banco = {
   correo_liquidacion: null,
   correo_retenciones: null,
   activo: true,
+  iva_pct: 15,
+  ret_renta_pct: 2.75,
+  ret_iva_pct: 20,
 };
 
 const entrada =
@@ -87,6 +90,9 @@ export function BancoForm({ banco }: { banco?: Banco }) {
     correo_liquidacion: inicial.correo_liquidacion ?? "",
     correo_retenciones: inicial.correo_retenciones ?? "",
     activo: inicial.activo,
+    iva_pct: aTexto(inicial.iva_pct),
+    ret_renta_pct: aTexto(inicial.ret_renta_pct),
+    ret_iva_pct: aTexto(inicial.ret_iva_pct),
   });
   const [errores, setErrores] = useState<Record<string, string>>({});
   const set = <K extends keyof typeof v>(k: K, valor: (typeof v)[K]) => setV((p) => ({ ...p, [k]: valor }));
@@ -107,11 +113,15 @@ export function BancoForm({ banco }: { banco?: Banco }) {
       tolerancia_usd: aNumero(v.tolerancia_usd),
       divisor_13_digitos: aNumero(v.divisor_13_digitos),
       divisor_14_digitos: aNumero(v.divisor_14_digitos),
+      iva_pct: aNumero(v.iva_pct),
+      ret_renta_pct: aNumero(v.ret_renta_pct),
+      ret_iva_pct: aNumero(v.ret_iva_pct),
     };
     const malos = Object.fromEntries(
       Object.entries(nums).filter(([, n]) => n === "invalido").map(([k]) => [k, "Escribe un número, por ejemplo 7,5."]),
     );
     if (v.tolerancia_usd.trim() === "") malos.tolerancia_usd = "La tolerancia es obligatoria.";
+    for (const k of ["iva_pct", "ret_renta_pct", "ret_iva_pct"] as const) if (v[k].trim() === "") malos[k] = "El porcentaje es obligatorio.";
     if (Object.keys(malos).length) {
       setErrores(malos);
       return;
@@ -123,6 +133,9 @@ export function BancoForm({ banco }: { banco?: Banco }) {
       tolerancia_usd: nums.tolerancia_usd as number,
       divisor_13_digitos: nums.divisor_13_digitos as number | null,
       divisor_14_digitos: nums.divisor_14_digitos as number | null,
+      iva_pct: nums.iva_pct as number,
+      ret_renta_pct: nums.ret_renta_pct as number,
+      ret_iva_pct: nums.ret_iva_pct as number,
     });
   }
 
@@ -195,6 +208,20 @@ export function BancoForm({ banco }: { banco?: Banco }) {
               <option value="texto_extracto">Identificar por el texto del extracto</option>
             </select>
           </Campo>
+          <div className="grid grid-cols-3 gap-3">
+            {(
+              [
+                ["iva_pct", "IVA (%)"],
+                ["ret_renta_pct", "Retención renta (%)"],
+                ["ret_iva_pct", "Retención IVA (%)"],
+              ] as const
+            ).map(([k, etiqueta]) => (
+              <Campo key={k} id={k} etiqueta={etiqueta} error={err(k)}>
+                <input id={k} name={k} inputMode="decimal" autoComplete="off" disabled={dis} value={v[k]} onChange={(e) => set(k, e.target.value)} aria-invalid={!!err(k)} className={`${entrada} font-mono`} />
+              </Campo>
+            ))}
+          </div>
+          <p className="text-xs text-tinta-2">Las retenciones se calculan sobre la base sin IVA (renta) y sobre el IVA. Por confirmar con Claro si cambian por banco.</p>
         </Seccion>
 
         <Seccion titulo="Archivo línea a línea">

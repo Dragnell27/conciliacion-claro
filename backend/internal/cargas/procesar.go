@@ -123,7 +123,7 @@ func ProcesarRCC(tabla [][]string) (*Resultado, error) {
 			marcar("autorizacion_banco", "Falta la autorización.")
 		}
 		f.AutorizacionClaro = celda(fila, pos, "autorizacion_claro")
-		v, err := parseCentavos(celda(fila, pos, "valor"))
+		v, err := ParseCentavos(celda(fila, pos, "valor"))
 		if err != nil {
 			marcar("valor", "Valor no es un número.")
 		}
@@ -177,7 +177,7 @@ func ProcesarExtracto(tabla [][]string, textoBanco string) (*Resultado, error) {
 			r.Omitidas["otros movimientos"]++
 			continue
 		}
-		importe, errImp := parseCentavos(celda(fila, pos, "importe"))
+		importe, errImp := ParseCentavos(celda(fila, pos, "importe"))
 		if errImp == nil && importe <= 0 {
 			r.Omitidas["débitos"]++
 			continue

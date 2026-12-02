@@ -37,9 +37,13 @@ func diaDePago(venta time.Time) time.Time {
 	return d
 }
 
+func base(total int64) int64 { return (total*100 + 57) / 115 } // total / 1,15 redondeado
+
+func monto2(c int64) string { return fmt.Sprintf("%d.%02d", c/100, c%100) }
+
 // credito aplica las retenciones sobre el total vendido (en centavos).
 func credito(total int64) int64 {
-	base := (total*100 + 57) / 115 // total / 1,15 redondeado
+	base := base(total)
 	iva := total - base
 	retRenta := (base*275 + 5000) / 10000
 	retIVA := (iva*20 + 50) / 100
@@ -137,6 +141,9 @@ func main() {
 			fmt.Sprint(asig), fmt.Sprintf("%d.%02d", importe/100, importe%100)})
 		f++
 	}
+	// Retenciones: una por crédito, con dos casos para la bandeja de excepciones.
+	retenciones := "Número;Fecha;Producto;Base;Valor\r\n"
+	numRet := 0
 	for _, k := range claves {
 		fecha, _ := time.Parse("2006-01-02", k.pago)
 		texto := "TRANSFERENCIA COOP JEP TIEMPO AIRE"
@@ -144,6 +151,21 @@ func main() {
 			texto = "TRANSFERENCIA COOP JEP PAQUETES"
 		}
 		monto := credito(porPago[k])
+		retenido := porPago[k] - monto
+		switch {
+		case k.pago == "2026-11-25" && k.producto == "Tiempo aire":
+			// Falta el PDF de esta retención: queda "Retención pendiente".
+		case k.pago == "2026-11-24" && k.producto == "Paquetes":
+			numRet++
+			retenciones += fmt.Sprintf("001-001-%09d;%s;Paquetes;%s;%s\r\n", numRet, fecha.Format("02/01/2006"), monto2(base(porPago[k])), monto2(retenido-450))
+		default:
+			numRet++
+			producto := k.producto
+			if numRet%3 == 0 {
+				producto = "" // sin producto: el sistema la asocia por valor
+			}
+			retenciones += fmt.Sprintf("001-001-%09d;%s;%s;%s;%s\r\n", numRet, fecha.Format("02/01/2006"), producto, monto2(base(porPago[k])), monto2(retenido))
+		}
 		if k.pago == "2026-11-19" && k.producto == "Tiempo aire" {
 			// Crédito de ajuste: el banco paga de menos y el mismo día transfiere la diferencia.
 			mov(fecha, texto, "40", monto-841)
@@ -158,6 +180,9 @@ func main() {
 		}
 	}
 	guardar(ext, filepath.Join(*dir, "EXTRACTO_BANCO_GUAYAQUIL_202611.xlsx"))
+	if err := os.WriteFile(filepath.Join(*dir, "RETENCIONES_JEP_202611.csv"), []byte(retenciones), 0o600); err != nil {
+		log.Fatal(err)
+	}
 
 	// RCC pequeño con errores, para ver cómo se reportan.
 	conErrores := "Fecha;Hora;Autorización Banco;Valor;Teléfono;Producto\r\n" +
@@ -172,6 +197,7 @@ func main() {
 	fmt.Printf("Archivos sintéticos en %s:\n", *dir)
 	fmt.Printf("  RCC_COOPJEP_20261101_20261201.xlsx  %d ventas\n", fila-7)
 	fmt.Printf("  EXTRACTO_BANCO_GUAYAQUIL_202611.xlsx  %d movimientos\n", f-4)
+	fmt.Printf("  RETENCIONES_JEP_202611.csv  %d retenciones (falta la de Tiempo aire del 25/11; la de Paquetes del 24/11 tiene 4,50 menos)\n", numRet)
 	fmt.Println("  RCC_con_errores.csv")
 	fmt.Println(`Antes de cargar el extracto, configura en Bancos el texto "COOP JEP" para JEP.`)
 }

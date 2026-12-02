@@ -15,6 +15,7 @@ import (
 	"conciliacion-claro/backend/internal/auth"
 	"conciliacion-claro/backend/internal/bancos"
 	"conciliacion-claro/backend/internal/cargas"
+	"conciliacion-claro/backend/internal/conciliacion"
 	"conciliacion-claro/backend/internal/config"
 	"conciliacion-claro/backend/internal/db"
 )
@@ -45,9 +46,10 @@ func main() {
 			CookieSegura: cfg.CookieSegura,
 			LimitePorIP:  auth.NewLimiter(20, 15*time.Minute),
 		},
-		Bancos:   bancos.Handler{Store: bancos.Store{Pool: pool}},
-		Cargas:   cargas.Handler{Store: cargas.Store{Pool: pool, Dir: cfg.CargasDir}},
-		Origenes: cfg.Origenes,
+		Bancos:       bancos.Handler{Store: bancos.Store{Pool: pool}},
+		Cargas:       cargas.Handler{Store: cargas.Store{Pool: pool, Dir: cfg.CargasDir}},
+		Conciliacion: conciliacion.Handler{Store: conciliacion.Store{Pool: pool}},
+		Origenes:     cfg.Origenes,
 	})
 
 	srv := &http.Server{

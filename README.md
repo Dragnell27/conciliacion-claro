@@ -39,11 +39,11 @@ Roles: `analista`, `jefa_tesoreria`, `gerente`, `administrador`. Solo el adminis
 
 ### Archivos de prueba sintéticos
 
-Mientras Claro entrega las muestras reales, `go run ./cmd/muestras -dir ../data/muestras` (desde `backend/`) genera un RCC de JEP de noviembre de 2026 con unas 66 mil ventas, un extracto coherente con esas ventas y un RCC pequeño con errores. Son datos inventados y `data/` no se sube al repo. Antes de cargar el extracto, configura en Bancos el texto `COOP JEP` para JEP.
+Mientras Claro entrega las muestras reales, `go run ./cmd/muestras -dir ../data/muestras` (desde `backend/`) genera un RCC de JEP de noviembre de 2026 con unas 66 mil ventas, un extracto coherente con esas ventas, una planilla de retenciones (con una faltante y otra 4,50 menor, para ver la bandeja de excepciones) y un RCC pequeño con errores. Son datos inventados y `data/` no se sube al repo. Antes de cargar el extracto, configura en Bancos el texto `COOP JEP` para JEP.
 
 ## Estado
 
-F0 a F3 listas: login con sesión en cookie `HttpOnly`, cuatro roles con permisos aplicados en el servidor, auditoría que solo permite agregar, parametrización de bancos y cargadores del RCC y del extracto con la pantalla "qué se cargó" (probados con datos sintéticos). Sigue F4 (conciliación diaria); ver `docs/alcance-fases.md`.
+F0 a F4 listas (probadas con datos sintéticos): login con roles, auditoría que solo permite agregar, bancos con tasas y feriados, cargadores del RCC y del extracto, retenciones, conciliación diaria con escenarios de fin de semana, feriado y ajuste, bandeja de excepciones y tablero. Sigue F5 (compensación y liquidación); ver `docs/alcance-fases.md`.
 
 ## Stack previsto
 

@@ -5,12 +5,16 @@ export class ApiRequestError extends Error {
     message: string,
     readonly status: number,
     readonly campos: CamposConError = {},
+    /** Filas con error de una planilla (importación de retenciones). */
+    readonly filas: { fila: number; columna: string; mensaje: string }[] = [],
   ) {
     super(message);
   }
 }
 
-type ApiErrorBody = { error?: { code?: string; message?: string; campos?: CamposConError } };
+type ApiErrorBody = {
+  error?: { code?: string; message?: string; campos?: CamposConError; filas?: { fila: number; columna: string; mensaje: string }[] };
+};
 
 // Llama al backend por el mismo origen (/api/*). El mensaje del backend ya es apto para
 // mostrar: no incluye detalles internos, solo una referencia (ref: ...). La sesión viaja
@@ -30,12 +34,16 @@ async function pedir<T>(method: string, path: string, body?: unknown): Promise<T
       b.error?.message ?? "El servicio no respondió. Inténtalo de nuevo.",
       res.status,
       b.error?.campos,
+      b.error?.filas,
     );
   }
-  return (await res.json()) as T;
+  // Algunas respuestas exitosas no traen cuerpo (201 al registrar): no se intenta leer JSON vacío.
+  const texto = await res.text();
+  return (texto ? JSON.parse(texto) : undefined) as T;
 }
 
 export const apiGet = <T>(path: string) => pedir<T>("GET", path);
 export const apiPost = <T>(path: string, body?: unknown) => pedir<T>("POST", path, body ?? {});
 export const apiPut = <T>(path: string, body: unknown) => pedir<T>("PUT", path, body);
 export const apiSubir = <T>(path: string, form: FormData) => pedir<T>("POST", path, form);
+export const apiDelete = (path: string) => pedir<void>("DELETE", path);

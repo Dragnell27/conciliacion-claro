@@ -25,14 +25,14 @@ func TestParseCentavos(t *testing.T) {
 		"11874.2000": 1187420,
 	}
 	for in, want := range casos {
-		got, err := parseCentavos(in)
+		got, err := ParseCentavos(in)
 		if err != nil || got != want {
-			t.Errorf("parseCentavos(%q) = %d, %v; quería %d", in, got, err, want)
+			t.Errorf("ParseCentavos(%q) = %d, %v; quería %d", in, got, err, want)
 		}
 	}
 	for _, malo := range []string{"", "abc", "1e5", "1/2", "--"} {
-		if _, err := parseCentavos(malo); err == nil {
-			t.Errorf("parseCentavos(%q) debía fallar", malo)
+		if _, err := ParseCentavos(malo); err == nil {
+			t.Errorf("ParseCentavos(%q) debía fallar", malo)
 		}
 	}
 }

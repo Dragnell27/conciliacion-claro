@@ -12,6 +12,7 @@ import (
 	"conciliacion-claro/backend/internal/auth"
 	"conciliacion-claro/backend/internal/bancos"
 	"conciliacion-claro/backend/internal/cargas"
+	"conciliacion-claro/backend/internal/conciliacion"
 	"conciliacion-claro/backend/internal/httpx"
 )
 
@@ -22,11 +23,12 @@ type Pinger interface {
 
 // Deps reúne lo que el router necesita.
 type Deps struct {
-	DB       Pinger
-	Auth     *auth.Handler
-	Bancos   bancos.Handler
-	Cargas   cargas.Handler
-	Origenes []string // orígenes del navegador autorizados a escribir (protección CSRF)
+	DB           Pinger
+	Auth         *auth.Handler
+	Bancos       bancos.Handler
+	Cargas       cargas.Handler
+	Conciliacion conciliacion.Handler
+	Origenes     []string // orígenes del navegador autorizados a escribir (protección CSRF)
 }
 
 const (
@@ -58,6 +60,27 @@ func NewRouter(d Deps) *gin.Engine {
 	conSesion.POST("/cargas", d.Auth.RequierePermiso(auth.CargarFuentes), d.Cargas.Cargar)
 	conSesion.POST("/cargas/:id/confirmar", d.Auth.RequierePermiso(auth.CargarFuentes), d.Cargas.Confirmar)
 	conSesion.POST("/cargas/:id/descartar", d.Auth.RequierePermiso(auth.CargarFuentes), d.Cargas.Descartar)
+
+	ver := d.Auth.RequierePermiso(auth.VerConciliacion)
+	conSesion.GET("/conciliacion", ver, d.Conciliacion.Ultima)
+	conSesion.POST("/conciliacion/ejecutar", d.Auth.RequierePermiso(auth.Conciliar), d.Conciliacion.Ejecutar)
+
+	gestionar := d.Auth.RequierePermiso(auth.GestionarExcepcion)
+	conSesion.GET("/excepciones", ver, d.Conciliacion.Excepciones)
+	conSesion.GET("/excepciones/:id", ver, d.Conciliacion.Excepcion)
+	conSesion.POST("/excepciones/:id/comentarios", gestionar, d.Conciliacion.Comentar)
+	conSesion.POST("/excepciones/:id/tomar", gestionar, d.Conciliacion.Tomar)
+	conSesion.POST("/excepciones/:id/resolver", gestionar, d.Conciliacion.Resolver)
+
+	registrar := d.Auth.RequierePermiso(auth.RegistrarRetencion)
+	conSesion.GET("/retenciones", ver, d.Conciliacion.Retenciones)
+	conSesion.POST("/retenciones", registrar, d.Conciliacion.RegistrarRetencion)
+	conSesion.POST("/retenciones/importar", registrar, d.Conciliacion.ImportarRetenciones)
+	conSesion.DELETE("/retenciones/:id", registrar, d.Conciliacion.EliminarRetencion)
+
+	conSesion.GET("/feriados", ver, d.Conciliacion.Feriados)
+	conSesion.POST("/feriados", d.Auth.RequierePermiso(auth.EditarFeriados), d.Conciliacion.GuardarFeriado)
+	conSesion.DELETE("/feriados/:fecha", d.Auth.RequierePermiso(auth.EditarFeriados), d.Conciliacion.EliminarFeriado)
 	return r
 }
 

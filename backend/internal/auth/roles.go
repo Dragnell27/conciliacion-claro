@@ -21,17 +21,25 @@ const (
 	GestionarUsrs Permiso = "usuarios.gestionar"
 	VerCargas     Permiso = "cargas.ver"
 	CargarFuentes Permiso = "cargas.cargar"
+
+	VerConciliacion    Permiso = "conciliacion.ver"
+	Conciliar          Permiso = "conciliacion.ejecutar"
+	GestionarExcepcion Permiso = "excepciones.gestionar"
+	RegistrarRetencion Permiso = "retenciones.registrar"
+	EditarFeriados     Permiso = "feriados.editar"
 )
 
 // permisos es la matriz rol a permisos. Se deniega todo lo que no figure aquí.
-// Las fases siguientes agregan conciliación y aprobaciones; la matriz de firmantes
-// definitiva está por confirmar con Claro (docs/CONTEXTO.md, sección 5).
-// El administrador configura pero no opera: no carga fuentes (segregación de funciones).
+// Las fases siguientes agregan aprobaciones; la matriz de firmantes definitiva está
+// por confirmar con Claro (docs/CONTEXTO.md, sección 5).
+// El administrador configura pero no opera: no carga fuentes, no concilia ni resuelve
+// excepciones (segregación de funciones). La gerencia consulta.
 var permisos = map[Rol][]Permiso{
-	RolAnalista:      {VerBancos, VerCargas, CargarFuentes},
-	RolJefaTesoreria: {VerBancos, VerAuditoria, VerCargas, CargarFuentes},
-	RolGerente:       {VerBancos, VerAuditoria, VerCargas},
-	RolAdministrador: {VerBancos, EditarBancos, VerAuditoria, GestionarUsrs, VerCargas},
+	RolAnalista: {VerBancos, VerCargas, CargarFuentes, VerConciliacion, Conciliar, GestionarExcepcion, RegistrarRetencion},
+	RolJefaTesoreria: {VerBancos, VerAuditoria, VerCargas, CargarFuentes, VerConciliacion, Conciliar, GestionarExcepcion,
+		RegistrarRetencion},
+	RolGerente:       {VerBancos, VerAuditoria, VerCargas, VerConciliacion},
+	RolAdministrador: {VerBancos, EditarBancos, VerAuditoria, GestionarUsrs, VerCargas, VerConciliacion, EditarFeriados},
 }
 
 // RolValido indica si r es un rol conocido.

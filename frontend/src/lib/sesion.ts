@@ -9,7 +9,12 @@ export type Permiso =
   | "auditoria.ver"
   | "usuarios.gestionar"
   | "cargas.ver"
-  | "cargas.cargar";
+  | "cargas.cargar"
+  | "conciliacion.ver"
+  | "conciliacion.ejecutar"
+  | "excepciones.gestionar"
+  | "retenciones.registrar"
+  | "feriados.editar";
 
 export type Yo = {
   id: string;

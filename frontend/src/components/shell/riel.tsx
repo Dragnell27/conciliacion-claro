@@ -12,6 +12,9 @@ import { cn } from "@/lib/utils";
 const NAV: { href: string; etiqueta: string; permiso?: Permiso }[] = [
   { href: "/", etiqueta: "Inicio" },
   { href: "/cargas", etiqueta: "Cargas", permiso: "cargas.ver" },
+  { href: "/retenciones", etiqueta: "Retenciones", permiso: "conciliacion.ver" },
+  { href: "/conciliacion", etiqueta: "Conciliación", permiso: "conciliacion.ver" },
+  { href: "/excepciones", etiqueta: "Excepciones", permiso: "conciliacion.ver" },
   { href: "/bancos", etiqueta: "Bancos", permiso: "bancos.ver" },
 ];
 

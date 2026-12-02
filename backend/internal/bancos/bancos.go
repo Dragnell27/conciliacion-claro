@@ -33,6 +33,9 @@ type Banco struct {
 	CorreoLiquidacion *string  `json:"correo_liquidacion"`
 	CorreoRetenciones *string  `json:"correo_retenciones"`
 	Activo            bool     `json:"activo"`
+	IVAPct            float64  `json:"iva_pct"`
+	RetRentaPct       float64  `json:"ret_renta_pct"`
+	RetIVAPct         float64  `json:"ret_iva_pct"`
 }
 
 // Entrada es lo que el cliente envía para crear o actualizar. No incluye el ID ni fechas.
@@ -51,6 +54,9 @@ type Entrada struct {
 	CorreoLiquidacion *string  `json:"correo_liquidacion"`
 	CorreoRetenciones *string  `json:"correo_retenciones"`
 	Activo            bool     `json:"activo"`
+	IVAPct            *float64 `json:"iva_pct"`
+	RetRentaPct       *float64 `json:"ret_renta_pct"`
+	RetIVAPct         *float64 `json:"ret_iva_pct"`
 }
 
 var (
@@ -107,6 +113,12 @@ func (e *Entrada) Validar() map[string]string {
 			p[campo] = "El divisor debe ser mayor que cero."
 		}
 	}
+	// Las tasas son obligatorias: un cero por omisión cambiaría todo el cálculo del esperado.
+	for campo, t := range map[string]*float64{"iva_pct": e.IVAPct, "ret_renta_pct": e.RetRentaPct, "ret_iva_pct": e.RetIVAPct} {
+		if t == nil || *t < 0 || *t > 100 {
+			p[campo] = "Escribe un porcentaje de 0 a 100."
+		}
+	}
 	return p
 }
 
@@ -126,13 +138,13 @@ type Store struct{ Pool *pgxpool.Pool }
 
 const columnas = `id::text, nombre, codigo_axis, banco_pagador, cuenta_receptora, texto_extracto, comision_pct::float8,
 	tolerancia_usd::float8, regla_dos_creditos, entrega_linea, divisor_13_digitos::float8, divisor_14_digitos::float8,
-	correo_liquidacion, correo_retenciones, activo`
+	correo_liquidacion, correo_retenciones, activo, iva_pct::float8, ret_renta_pct::float8, ret_iva_pct::float8`
 
 func escanear(r pgx.Row) (Banco, error) {
 	var b Banco
 	err := r.Scan(&b.ID, &b.Nombre, &b.CodigoAxis, &b.BancoPagador, &b.CuentaReceptora, &b.TextoExtracto, &b.ComisionPct,
 		&b.ToleranciaUSD, &b.ReglaDosCreditos, &b.EntregaLinea, &b.Divisor13Digitos, &b.Divisor14Digitos,
-		&b.CorreoLiquidacion, &b.CorreoRetenciones, &b.Activo)
+		&b.CorreoLiquidacion, &b.CorreoRetenciones, &b.Activo, &b.IVAPct, &b.RetRentaPct, &b.RetIVAPct)
 	return b, err
 }
 
@@ -191,10 +203,11 @@ func (s Store) Crear(ctx context.Context, e Entrada, usuarioID, ip string) (Banc
 	defer tx.Rollback(ctx) //nolint:errcheck // el rollback tras un commit exitoso no hace nada
 	b, err := escanear(tx.QueryRow(ctx,
 		`INSERT INTO bancos (nombre, codigo_axis, banco_pagador, cuenta_receptora, texto_extracto, comision_pct, tolerancia_usd,
-		   regla_dos_creditos, entrega_linea, divisor_13_digitos, divisor_14_digitos, correo_liquidacion, correo_retenciones, activo)
-		 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING `+columnas,
+		   regla_dos_creditos, entrega_linea, divisor_13_digitos, divisor_14_digitos, correo_liquidacion, correo_retenciones, activo,
+		   iva_pct, ret_renta_pct, ret_iva_pct)
+		 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) RETURNING `+columnas,
 		e.Nombre, e.CodigoAxis, e.BancoPagador, e.CuentaReceptora, e.TextoExtracto, e.ComisionPct, e.ToleranciaUSD,
-		e.ReglaDosCreditos, e.EntregaLinea, e.Divisor13Digitos, e.Divisor14Digitos, e.CorreoLiquidacion, e.CorreoRetenciones, e.Activo))
+		e.ReglaDosCreditos, e.EntregaLinea, e.Divisor13Digitos, e.Divisor14Digitos, e.CorreoLiquidacion, e.CorreoRetenciones, e.Activo, e.IVAPct, e.RetRentaPct, e.RetIVAPct))
 	if repetido(err) {
 		return Banco{}, ErrCodigoRepetido
 	}
@@ -228,10 +241,10 @@ func (s Store) Actualizar(ctx context.Context, id string, e Entrada, usuarioID, 
 	b, err := escanear(tx.QueryRow(ctx,
 		`UPDATE bancos SET nombre=$2, codigo_axis=$3, banco_pagador=$4, cuenta_receptora=$5, texto_extracto=$6, comision_pct=$7,
 		   tolerancia_usd=$8, regla_dos_creditos=$9, entrega_linea=$10, divisor_13_digitos=$11, divisor_14_digitos=$12,
-		   correo_liquidacion=$13, correo_retenciones=$14, activo=$15, actualizado_en=now()
+		   correo_liquidacion=$13, correo_retenciones=$14, activo=$15, iva_pct=$16, ret_renta_pct=$17, ret_iva_pct=$18, actualizado_en=now()
 		 WHERE id = $1::uuid RETURNING `+columnas,
 		id, e.Nombre, e.CodigoAxis, e.BancoPagador, e.CuentaReceptora, e.TextoExtracto, e.ComisionPct, e.ToleranciaUSD,
-		e.ReglaDosCreditos, e.EntregaLinea, e.Divisor13Digitos, e.Divisor14Digitos, e.CorreoLiquidacion, e.CorreoRetenciones, e.Activo))
+		e.ReglaDosCreditos, e.EntregaLinea, e.Divisor13Digitos, e.Divisor14Digitos, e.CorreoLiquidacion, e.CorreoRetenciones, e.Activo, e.IVAPct, e.RetRentaPct, e.RetIVAPct))
 	if repetido(err) {
 		return Banco{}, ErrCodigoRepetido
 	}

@@ -29,7 +29,7 @@ Cada fase termina con un criterio de salida comprobable y se revisa con `owasp-s
 | **F1 Esqueleto** (hecha) | `backend/` (Go + Gin + pgx, sin ORM), `frontend/` (Next.js 15 + Tailwind v4), Postgres en Docker en 5435, migraciones desde 000001, `.env.example`, tokens de Cuadre, claro y oscuro | Postgres por Docker; backend y frontend se ejecutan en local (los Dockerfiles se difieren a la fase de despliegue). La pantalla de inicio se ve como el mock y muestra el estado real de la API y la base |
 | **F2 Acceso y bancos** (hecha) | Login con sesión en cookie `HttpOnly`, cuatro roles con matriz de permisos aplicada en el servidor, auditoría que solo permite agregar (trigger), parametrización de banco (RF-01) con JEP sembrado, comando `seed` del administrador | Pruebas negativas de autorización pasan; el administrador edita bancos y los demás roles solo leen; cada cambio queda auditado con antes y después |
 | **F3 Cargadores JEP** (hecha con datos sintéticos) | RCC y extracto con contrato de columnas en un solo lugar (`backend/internal/cargas/contrato.go`), normalización, pantalla "qué se cargó", huella del archivo, duplicados y aviso de fechas ya cargadas | Un archivo de muestra por fuente se carga y se reporta bien; archivo inválido se rechaza con mensaje útil. **Pendiente: repetir con las muestras reales de Claro** |
-| **F4 Conciliación diaria** | Esperado (RF-03), asignación de créditos (RF-04), escenarios (RF-05), retenciones (RF-06), cruce línea a línea (RF-07), excepciones (RF-08) y tablero (RF-14) | Un mes de JEP coincide con el papel de trabajo del analista |
+| **F4 Conciliación diaria** (hecha con datos sintéticos, salvo RF-07) | Esperado (RF-03), asignación de créditos (RF-04), escenarios de fin de semana, feriado y ajuste con tolerancia (RF-05), retenciones por carga manual o planilla (RF-06), bandeja de excepciones con historial (RF-08), tablero con calendario del mes (RF-14), calendario de feriados editable | Un mes de JEP coincide con el papel de trabajo del analista. **Pendiente: validar contra el papel de trabajo real; RF-07 (cruce línea a línea) y lectura del PDF de retenciones esperan muestras** |
 | **F5 Compensación y liquidación** | Mayor SAP, IOU (RF-09), liquidación (RF-10), validación de factura (RF-11), FI (RF-12), aprobaciones por etapa | IOU, liquidación y FI aceptados por Contabilidad y Cuentas por pagar |
 | **F6 Paralelo y estabilización** | Corrida en paralelo con el proceso manual, ajustes, prueba de volumen con ~600 mil filas al mes | Criterios de aceptación del cliente cumplidos |
 
@@ -81,6 +81,20 @@ Cronograma del cliente como referencia (no se altera aquí): piloto 12/04/2027, 
 | Extracto: solo créditos cuya información adicional contiene el texto configurado en Bancos; débitos y otros clientes se omiten y se cuentan | Así lo hace hoy la analista | Ninguno |
 | Teléfono del cliente final guardado enmascarado (2 primeros y 2 últimos dígitos) | No hace falta completo para conciliar (minimización de datos) | Si algún cruce lo necesitara completo, se revisa con Claro |
 | El administrador no carga fuentes; carga la analista o la jefa | Segregación de funciones | Se cambia en la matriz de permisos |
+
+## Decisiones de F4 a validar con el papel de trabajo
+
+| Decisión | Detalle | Dónde se cambia |
+|---|---|---|
+| Fórmula del esperado | Sobre el total vendido del día de pago (IVA incluido): base = total ÷ (1 + IVA); IVA = total − base; retención renta = base × 2,75 %; retención IVA = IVA × 20 %; crédito esperado = total − retenciones. Redondeo a centavos, mitad hacia arriba | `backend/internal/conciliacion/motor.go` (`Esperado`); tasas por banco en Bancos |
+| Día de pago | Las ventas de un día se pagan el siguiente hábil; viernes a domingo, el lunes; un feriado agrupa hasta el siguiente hábil | `DiasDeVenta` |
+| Control | `ventas − crédito − retención`, dentro de la tolerancia del banco (USD 0,05 inicial) | Bancos |
+| Asignación de créditos y retenciones | Por la combinación que mejor cuadra con lo esperado; con dos créditos equivale a "el menor es Tiempo aire". Con la regla "por texto" se usa la información adicional del extracto | `asignar` |
+| Pendiente frente a excepción | Pendiente si faltan ventas de algún día del grupo o el extracto de ese día no está cargado; excepción si hay datos y la diferencia supera la tolerancia | `clasificar` |
+| Foto por ejecución | Cada "Conciliar mes" guarda los resultados; la bandeja se sincroniza: abre excepciones nuevas, reabre las resueltas cuya diferencia cambió y cierra solas las que ya cuadran | `store.go` |
+| Resolver exige comentario | Una excepción resuelta cuenta como "Aceptada" en el tablero | Bandeja |
+| Feriados sembrados | Solo 2 y 3 de noviembre y 25 de diciembre de 2026; 1 de enero, Carnaval (8 y 9 de febrero) y Viernes Santo (26 de marzo) de 2027. **El resto del calendario lo completa el administrador desde el decreto oficial** | Bancos › Feriados |
+| Cruce línea a línea (RF-07) | No implementado: sin muestras no se conocen el layout ni los divisores de 13 y 14 dígitos | Cuando lleguen las muestras |
 
 ## Riesgos
 

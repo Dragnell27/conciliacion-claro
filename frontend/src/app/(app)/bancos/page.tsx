@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { Feriados } from "@/components/bancos/feriados";
 import { Estado } from "@/components/ui/estado";
 import { apiGet } from "@/lib/api";
 import type { Banco } from "@/lib/bancos";
@@ -75,6 +76,7 @@ export default function Bancos() {
           </div>
         </section>
       )}
+      <Feriados editable={puede(yo.data, "feriados.editar")} />
     </>
   );
 }

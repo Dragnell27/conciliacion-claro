@@ -109,7 +109,7 @@ export default function Cargas() {
       )}
 
       {puedeCargar ? (
-        <div className="mb-4.5 grid grid-cols-2 gap-4.5 max-lg:grid-cols-1">
+        <div className="mb-4.5 grid grid-cols-3 gap-4.5 max-xl:grid-cols-1">
           {(Object.keys(FUENTES) as Fuente[]).map((f) => (
             <ZonaCarga
               key={f}
@@ -174,7 +174,7 @@ export default function Cargas() {
                         {l.nombre_archivo}
                       </button>
                     </td>
-                    <td className="h-10 border-b border-borde px-3.5 whitespace-nowrap">{l.fuente === "rcc" ? "RCC" : "Extracto"}</td>
+                    <td className="h-10 border-b border-borde px-3.5 whitespace-nowrap">{{ rcc: "RCC", extracto: "Extracto", mayor: "Mayor SAP" }[l.fuente]}</td>
                     <td className="h-10 border-b border-borde px-3.5 whitespace-nowrap">
                       {l.fecha_desde ? `${fecha(l.fecha_desde)} a ${fecha(l.fecha_hasta)}` : "-"}
                     </td>

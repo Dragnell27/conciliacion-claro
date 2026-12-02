@@ -141,3 +141,14 @@ func esTotal(fila []string) bool {
 	}
 	return false
 }
+
+// ContratoMayor: mayor de cuentas por cobrar del deudor exportado de SAP (por ejemplo, FBL5N).
+// Por confirmar con las muestras: los nombres de columna de SAP dependen de la configuración.
+var ContratoMayor = Contrato{
+	{Clave: "num_documento", Nombre: "Nº documento", Obligatoria: true, Alias: []string{"n documento", "no documento", "numero documento", "documento", "doc"}},
+	{Clave: "fecha", Nombre: "Fecha de documento", Obligatoria: true, Alias: []string{"fecha de documento", "fecha documento", "fecha doc", "fecha"}},
+	{Clave: "asignacion", Nombre: "Asignación", Alias: []string{"asignacion"}},
+	{Clave: "referencia", Nombre: "Referencia", Alias: []string{"referencia", "ref"}},
+	{Clave: "texto", Nombre: "Texto", Alias: []string{"texto", "texto posicion", "descripcion"}},
+	{Clave: "importe", Nombre: "Importe", Obligatoria: true, Alias: []string{"importe en moneda local", "importe en ml", "importe ml", "importe", "monto"}},
+}

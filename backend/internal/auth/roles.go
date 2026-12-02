@@ -27,6 +27,10 @@ const (
 	GestionarExcepcion Permiso = "excepciones.gestionar"
 	RegistrarRetencion Permiso = "retenciones.registrar"
 	EditarFeriados     Permiso = "feriados.editar"
+
+	PrepararCierre Permiso = "cierre.preparar"
+	AprobarCierre  Permiso = "cierre.aprobar"
+	AnularCierre   Permiso = "cierre.anular"
 )
 
 // permisos es la matriz rol a permisos. Se deniega todo lo que no figure aquí.
@@ -35,10 +39,10 @@ const (
 // El administrador configura pero no opera: no carga fuentes, no concilia ni resuelve
 // excepciones (segregación de funciones). La gerencia consulta.
 var permisos = map[Rol][]Permiso{
-	RolAnalista: {VerBancos, VerCargas, CargarFuentes, VerConciliacion, Conciliar, GestionarExcepcion, RegistrarRetencion},
+	RolAnalista: {VerBancos, VerCargas, CargarFuentes, VerConciliacion, Conciliar, GestionarExcepcion, RegistrarRetencion, PrepararCierre},
 	RolJefaTesoreria: {VerBancos, VerAuditoria, VerCargas, CargarFuentes, VerConciliacion, Conciliar, GestionarExcepcion,
-		RegistrarRetencion},
-	RolGerente:       {VerBancos, VerAuditoria, VerCargas, VerConciliacion},
+		RegistrarRetencion, PrepararCierre, AprobarCierre, AnularCierre},
+	RolGerente:       {VerBancos, VerAuditoria, VerCargas, VerConciliacion, AprobarCierre, AnularCierre},
 	RolAdministrador: {VerBancos, EditarBancos, VerAuditoria, GestionarUsrs, VerCargas, VerConciliacion, EditarFeriados},
 }
 

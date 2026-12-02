@@ -30,7 +30,7 @@ Cada fase termina con un criterio de salida comprobable y se revisa con `owasp-s
 | **F2 Acceso y bancos** (hecha) | Login con sesión en cookie `HttpOnly`, cuatro roles con matriz de permisos aplicada en el servidor, auditoría que solo permite agregar (trigger), parametrización de banco (RF-01) con JEP sembrado, comando `seed` del administrador | Pruebas negativas de autorización pasan; el administrador edita bancos y los demás roles solo leen; cada cambio queda auditado con antes y después |
 | **F3 Cargadores JEP** (hecha con datos sintéticos) | RCC y extracto con contrato de columnas en un solo lugar (`backend/internal/cargas/contrato.go`), normalización, pantalla "qué se cargó", huella del archivo, duplicados y aviso de fechas ya cargadas | Un archivo de muestra por fuente se carga y se reporta bien; archivo inválido se rechaza con mensaje útil. **Pendiente: repetir con las muestras reales de Claro** |
 | **F4 Conciliación diaria** (hecha con datos sintéticos, salvo RF-07) | Esperado (RF-03), asignación de créditos (RF-04), escenarios de fin de semana, feriado y ajuste con tolerancia (RF-05), retenciones por carga manual o planilla (RF-06), bandeja de excepciones con historial (RF-08), tablero con calendario del mes (RF-14), calendario de feriados editable | Un mes de JEP coincide con el papel de trabajo del analista. **Pendiente: validar contra el papel de trabajo real; RF-07 (cruce línea a línea) y lectura del PDF de retenciones esperan muestras** |
-| **F5 Compensación y liquidación** | Mayor SAP, IOU (RF-09), liquidación (RF-10), validación de factura (RF-11), FI (RF-12), aprobaciones por etapa | IOU, liquidación y FI aceptados por Contabilidad y Cuentas por pagar |
+| **F5 Compensación y liquidación** (hecha con datos sintéticos) | Mayor SAP como fuente de carga, aprobación de la conciliación del mes, layout IOU por producto (RF-09), liquidación en PDF (RF-10), validación de la factura (RF-11), formulario FI con provisión (RF-12), aprobaciones por etapa con huella y anulación en cascada | IOU, liquidación y FI aceptados por Contabilidad y Cuentas por pagar. **Pendiente: ajustar los formatos a las plantillas reales de Claro y confirmar la matriz de firmantes** |
 | **F6 Paralelo y estabilización** | Corrida en paralelo con el proceso manual, ajustes, prueba de volumen con ~600 mil filas al mes | Criterios de aceptación del cliente cumplidos |
 
 Cronograma del cliente como referencia (no se altera aquí): piloto 12/04/2027, 9 bancos 21/05/2027. La propuesta de Talend del documento queda sustituida por esta solución propia (decisión del usuario); la fecha del piloto se valida con el product owner antes de comprometerla.
@@ -95,6 +95,21 @@ Cronograma del cliente como referencia (no se altera aquí): piloto 12/04/2027, 
 | Resolver exige comentario | Una excepción resuelta cuenta como "Aceptada" en el tablero | Bandeja |
 | Feriados sembrados | Solo 2 y 3 de noviembre y 25 de diciembre de 2026; 1 de enero, Carnaval (8 y 9 de febrero) y Viernes Santo (26 de marzo) de 2027. **El resto del calendario lo completa el administrador desde el decreto oficial** | Bancos › Feriados |
 | Cruce línea a línea (RF-07) | No implementado: sin muestras no se conocen el layout ni los divisores de 13 y 14 dígitos | Cuando lleguen las muestras |
+
+## Decisiones de F5 a validar con Contabilidad y Tesorería
+
+| Decisión | Detalle | Dónde se cambia |
+|---|---|---|
+| Etapas y orden | Conciliación del mes, IOU (por producto), liquidación y FI. IOU y liquidación dependen de la conciliación aprobada; el FI, de la liquidación aprobada y de una factura válida | `backend/internal/cierre/reglas.go` (`Previas`) |
+| Quién aprueba dentro de Cuadre | Conciliación e IOU: jefa de Tesorería. Liquidación: jefa y gerente. FI: gerente. La analista prepara. Nadie aprueba lo que preparó. **El documento de alcance se contradice sobre los firmantes y menciona un director financiero que no es un rol de Cuadre** | `Requeridos` |
+| Inmutabilidad | Cada documento guarda la foto de su contenido y archivo, con huella SHA-256 calculada por Postgres. Si el contenido cambia, la aprobación se rechaza. Para corregir se anula con motivo; la anulación arrastra las etapas que dependen | `store.go`, `estado.go` |
+| Conciliación aprobada | Exige cero filas pendientes y cero excepciones abiertas. Mientras esté en revisión o aprobada, el mes no se puede volver a conciliar | `etapas.go`, `conciliacion/store.go` |
+| IOU | CxC del mayor de SAP de los días de venta cubiertos, separadas por producto según el texto de la partida. Ajustes: las diferencias aceptadas en la bandeja y un residuo de hasta USD 0,10 (tolerancia del banco). Si sobra más, el IOU no se genera. Texto: «Banco – Producto – mes» | `PrepararIOU` |
+| Liquidación | Comisión sobre la venta neta (sin IVA) de los días de venta del mes; IVA sobre la comisión. **Por confirmar si la comisión va sobre la venta neta o la bruta** | `PrepararLiquidacion` |
+| Factura | Se compara al centavo con la liquidación aprobada (subtotal = comisión, IVA, total) y se verifica que sume | `facturaYValidacion` |
+| FI | Factura válida, cuenta contable, centro de costo y anexo del banco, código y monto de provisión de SAP; el subtotal no puede superar la provisión | `PrepararFI` |
+| Formatos | IOU y FI en Excel, liquidación en PDF: propuestas hasta tener las plantillas de Claro. Textos de origen externo se neutralizan contra fórmulas | `archivos.go` |
+| DocuSign | Fuera de esta entrega: se descargan los archivos y se firman por el canal actual en el orden FI, factura y liquidación | Posterior |
 
 ## Riesgos
 

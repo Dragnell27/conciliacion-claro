@@ -22,6 +22,8 @@ var (
 	ErrSinConciliar = errors.New("sin conciliar")
 	// ErrEstado: la excepción ya está resuelta.
 	ErrEstado = errors.New("estado no válido")
+	// ErrBloqueada: la conciliación del mes ya se propuso para aprobación o se aprobó.
+	ErrBloqueada = errors.New("conciliación en revisión o aprobada")
 
 	idValido = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 )
@@ -58,6 +60,16 @@ func (s Store) Ejecutar(ctx context.Context, bancoID string, mes time.Time, usua
 	}
 	if err != nil {
 		return "", fmt.Errorf("leer banco: %w", err)
+	}
+	// Con la conciliación del mes en revisión o aprobada no se vuelve a conciliar: cambiaría
+	// números que alguien ya está aprobando. Primero hay que anular ese documento en Cierre.
+	var bloqueada bool
+	if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM documentos WHERE banco_id = $1::uuid AND mes = $2
+		AND etapa = 'conciliacion' AND estado <> 'anulado')`, bancoID, inicio).Scan(&bloqueada); err != nil {
+		return "", fmt.Errorf("revisar cierre: %w", err)
+	}
+	if bloqueada {
+		return "", ErrBloqueada
 	}
 	e.Mes = inicio
 	e.Parametros.ToleranciaCent, e.Parametros.IVA, e.Parametros.RetRenta, e.Parametros.RetIVA = cent(tol), pct(iva), pct(rr), pct(ri)

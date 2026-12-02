@@ -32,6 +32,8 @@ func (h Handler) errorDe(c *gin.Context, err error, contexto string) bool {
 		httpx.WriteError(c, http.StatusNotFound, "E404", "No se encontró lo que buscas.")
 	case errors.Is(err, ErrSinConciliar):
 		httpx.WriteError(c, http.StatusNotFound, "E404_SIN_CONCILIAR", "Este mes todavía no se ha conciliado.")
+	case errors.Is(err, ErrBloqueada):
+		httpx.WriteError(c, http.StatusConflict, "E409_CIERRE", "La conciliación de este mes está en revisión o aprobada. Para volver a conciliar, anúlala primero en Cierre del mes.")
 	case errors.Is(err, ErrEstado):
 		httpx.WriteError(c, http.StatusConflict, "E409_ESTADO", "La excepción ya está resuelta.")
 	case errors.Is(err, ErrNumeroRepetido):

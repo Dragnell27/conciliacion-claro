@@ -36,7 +36,7 @@ func (h Handler) Cargar(c *gin.Context) {
 	}
 	defer c.Request.MultipartForm.RemoveAll() //nolint:errcheck // limpieza de temporales
 	fuente := c.PostForm("fuente")
-	if fuente != "rcc" && fuente != "extracto" {
+	if fuente != "rcc" && fuente != "extracto" && fuente != "mayor" {
 		httpx.WriteError(c, http.StatusBadRequest, "E400_FUENTE", "Elige qué archivo vas a cargar.")
 		return
 	}
@@ -79,9 +79,12 @@ func (h Handler) Cargar(c *gin.Context) {
 	tabla, formato, err := Leer(datos)
 	var r *Resultado
 	if err == nil {
-		if fuente == "rcc" {
+		switch fuente {
+		case "rcc":
 			r, err = ProcesarRCC(tabla)
-		} else {
+		case "mayor":
+			r, err = ProcesarMayor(tabla)
+		default:
 			texto := ""
 			if banco.TextoExtracto != nil {
 				texto = *banco.TextoExtracto

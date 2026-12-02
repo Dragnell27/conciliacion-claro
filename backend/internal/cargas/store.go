@@ -105,7 +105,7 @@ func (s Store) Guardar(ctx context.Context, bancoID, fuente, nombre, formato str
 	}
 	defer tx.Rollback(ctx) //nolint:errcheck // sin efecto tras un commit exitoso
 
-	validas := len(r.RCC) + len(r.Extracto)
+	validas := len(r.RCC) + len(r.Extracto) + len(r.Mayor)
 	var id string
 	err = tx.QueryRow(ctx,
 		`INSERT INTO lotes (banco_id, fuente, nombre_archivo, formato, sha256, tamano_bytes, filas_leidas, filas_validas,
@@ -181,6 +181,18 @@ func copiarFilas(ctx context.Context, tx pgx.Tx, id string, r *Resultado) error 
 			pgx.CopyFromRows(filas))
 		if err != nil {
 			return fmt.Errorf("guardar créditos: %w", err)
+		}
+	}
+	if len(r.Mayor) > 0 {
+		filas := make([][]any, len(r.Mayor))
+		for i, f := range r.Mayor {
+			filas[i] = []any{id, f.Fila, f.NumDocumento, f.Fecha, nulo(f.Asignacion), nulo(f.Referencia), nulo(f.Texto), centavosATexto(f.Cent)}
+		}
+		_, err := tx.CopyFrom(ctx, pgx.Identifier{"mayor_filas"},
+			[]string{"lote_id", "fila", "num_documento", "fecha", "asignacion", "referencia", "texto", "importe"},
+			pgx.CopyFromRows(filas))
+		if err != nil {
+			return fmt.Errorf("guardar mayor: %w", err)
 		}
 	}
 	return nil
@@ -267,6 +279,10 @@ func (s Store) Obtener(ctx context.Context, id string) (Detalle, error) {
 		consulta = `SELECT fila, to_char(fecha_valor, 'YYYY-MM-DD') AS fecha_valor, num_documento, info_adicional, asignacion,
 			importe::text AS importe FROM extracto_filas WHERE lote_id = $1::uuid ORDER BY fila LIMIT $2`
 	}
+	if l.Fuente == "mayor" {
+		consulta = `SELECT fila, num_documento, to_char(fecha, 'YYYY-MM-DD') AS fecha, asignacion, texto, importe::text AS importe
+			FROM mayor_filas WHERE lote_id = $1::uuid ORDER BY fila LIMIT $2`
+	}
 	rows, err := s.Pool.Query(ctx, consulta, id, filasMuestra)
 	if err != nil {
 		return Detalle{}, fmt.Errorf("muestra del lote: %w", err)
@@ -342,7 +358,7 @@ func (s Store) resolver(ctx context.Context, id, usuarioID, ip, nuevo, accion, c
 		return ErrEstado
 	}
 	if nuevo == "descartado" {
-		for _, t := range []string{"rcc_filas", "extracto_filas", "lote_errores"} {
+		for _, t := range []string{"rcc_filas", "extracto_filas", "mayor_filas", "lote_errores"} {
 			if _, err := tx.Exec(ctx, `DELETE FROM `+t+` WHERE lote_id = $1::uuid`, id); err != nil {
 				return fmt.Errorf("borrar filas: %w", err)
 			}

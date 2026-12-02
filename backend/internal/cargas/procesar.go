@@ -51,6 +51,7 @@ type Resultado struct {
 	Hasta       *time.Time
 	RCC         []FilaRCC
 	Extracto    []FilaExtracto
+	Mayor       []FilaMayor
 }
 
 func (r *Resultado) error(fila int, columna, msg string) {
@@ -216,6 +217,72 @@ func ProcesarExtracto(tabla [][]string, textoBanco string) (*Resultado, error) {
 	}
 	if r.Leidas == 0 {
 		return nil, errArchivo("El extracto no tiene créditos con el texto %q en la información adicional. Revisa el archivo o el texto configurado en Bancos.", textoBanco)
+	}
+	return r, nil
+}
+
+// FilaMayor es una partida del mayor de cuentas por cobrar.
+type FilaMayor struct {
+	Fila         int
+	NumDocumento string
+	Fecha        time.Time
+	Asignacion   string
+	Referencia   string
+	Texto        string
+	Cent         int64
+}
+
+// ProcesarMayor toma las partidas de cuentas por cobrar (importe positivo). Los cobros y
+// compensaciones (importe negativo o cero) se cuentan como omitidos: el IOU da de baja las CxC.
+func ProcesarMayor(tabla [][]string) (*Resultado, error) {
+	inicio, pos, err := ContratoMayor.ubicar(tabla)
+	if err != nil {
+		return nil, err
+	}
+	r := &Resultado{Omitidas: map[string]int{}, Totales: map[string]int64{}}
+	for i := inicio + 1; i < len(tabla); i++ {
+		fila, num := tabla[i], i+1
+		if filaVacia(fila) {
+			continue
+		}
+		if esTotal(fila) {
+			r.Omitidas["totales"]++
+			continue
+		}
+		importe, errImp := ParseCentavos(celda(fila, pos, "importe"))
+		if errImp == nil && importe <= 0 {
+			r.Omitidas["cobros o compensaciones"]++
+			continue
+		}
+		r.Leidas++
+		conError := false
+		marcar := func(clave, msg string) {
+			r.error(num, ContratoMayor.nombre(clave), msg)
+			conError = true
+		}
+		f := FilaMayor{Fila: num, Cent: importe, NumDocumento: celda(fila, pos, "num_documento"),
+			Asignacion: celda(fila, pos, "asignacion"), Referencia: celda(fila, pos, "referencia"), Texto: celda(fila, pos, "texto")}
+		if errImp != nil {
+			marcar("importe", "Importe no es un número.")
+		}
+		if f.NumDocumento == "" {
+			marcar("num_documento", "Falta el número de documento de SAP.")
+		}
+		fecha, _, err := parseFecha(celda(fila, pos, "fecha"))
+		if err != nil {
+			marcar("fecha", "Fecha no válida: usa día/mes/año.")
+		}
+		f.Fecha = fecha
+		if conError {
+			r.TotalErrors++
+			continue
+		}
+		r.rango(f.Fecha)
+		r.Totales["cxc"] += f.Cent
+		r.Mayor = append(r.Mayor, f)
+	}
+	if r.Leidas == 0 {
+		return nil, errArchivo("El mayor no tiene cuentas por cobrar (partidas con importe positivo).")
 	}
 	return r, nil
 }

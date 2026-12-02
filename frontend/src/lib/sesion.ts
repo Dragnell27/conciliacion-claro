@@ -14,7 +14,10 @@ export type Permiso =
   | "conciliacion.ejecutar"
   | "excepciones.gestionar"
   | "retenciones.registrar"
-  | "feriados.editar";
+  | "feriados.editar"
+  | "cierre.preparar"
+  | "cierre.aprobar"
+  | "cierre.anular";
 
 export type Yo = {
   id: string;

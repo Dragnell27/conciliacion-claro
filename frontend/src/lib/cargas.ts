@@ -1,4 +1,4 @@
-export type Fuente = "rcc" | "extracto";
+export type Fuente = "rcc" | "extracto" | "mayor";
 
 export type Lote = {
   id: string;
@@ -37,6 +37,10 @@ export const FUENTES: Record<Fuente, { titulo: string; ayuda: string }> = {
     titulo: "Extracto del banco receptor",
     ayuda: "Estado de cuenta del mes. Se toman solo los créditos con el texto del banco en la información adicional.",
   },
+  mayor: {
+    titulo: "Mayor de cuentas por cobrar (SAP)",
+    ayuda: "Partidas del deudor del mes. Se usan para el layout IOU; los cobros y compensaciones se omiten.",
+  },
 };
 
 // Columnas de la muestra por fuente: clave que devuelve la API, título y si es una cifra.
@@ -58,9 +62,17 @@ export const COLUMNAS_MUESTRA: Record<Fuente, { clave: string; titulo: string; n
     { clave: "asignacion", titulo: "Asignación", num: true },
     { clave: "importe", titulo: "Importe", num: true },
   ],
+  mayor: [
+    { clave: "fila", titulo: "Fila", num: true },
+    { clave: "num_documento", titulo: "Nº documento", num: true },
+    { clave: "fecha", titulo: "Fecha", fecha: true },
+    { clave: "asignacion", titulo: "Asignación" },
+    { clave: "texto", titulo: "Texto" },
+    { clave: "importe", titulo: "Importe", num: true },
+  ],
 };
 
-export const PRODUCTO: Record<string, string> = { tiempo_aire: "Tiempo aire", paquetes: "Paquetes", creditos: "Créditos" };
+export const PRODUCTO: Record<string, string> = { tiempo_aire: "Tiempo aire", paquetes: "Paquetes", creditos: "Créditos", cxc: "CxC" };
 
 const formatoMonto = new Intl.NumberFormat("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const formatoEntero = new Intl.NumberFormat("es-EC");

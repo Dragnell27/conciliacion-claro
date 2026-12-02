@@ -28,6 +28,11 @@ const VACIO: Banco = {
   iva_pct: 15,
   ret_renta_pct: 2.75,
   ret_iva_pct: 20,
+  cuenta_contable: null,
+  centro_costo: null,
+  numero_anexo: null,
+  cuenta_ajuste: null,
+  tolerancia_iou: 0.1,
 };
 
 const entrada =
@@ -93,6 +98,11 @@ export function BancoForm({ banco }: { banco?: Banco }) {
     iva_pct: aTexto(inicial.iva_pct),
     ret_renta_pct: aTexto(inicial.ret_renta_pct),
     ret_iva_pct: aTexto(inicial.ret_iva_pct),
+    cuenta_contable: inicial.cuenta_contable ?? "",
+    centro_costo: inicial.centro_costo ?? "",
+    numero_anexo: inicial.numero_anexo ?? "",
+    cuenta_ajuste: inicial.cuenta_ajuste ?? "",
+    tolerancia_iou: aTexto(inicial.tolerancia_iou),
   });
   const [errores, setErrores] = useState<Record<string, string>>({});
   const set = <K extends keyof typeof v>(k: K, valor: (typeof v)[K]) => setV((p) => ({ ...p, [k]: valor }));
@@ -116,6 +126,7 @@ export function BancoForm({ banco }: { banco?: Banco }) {
       iva_pct: aNumero(v.iva_pct),
       ret_renta_pct: aNumero(v.ret_renta_pct),
       ret_iva_pct: aNumero(v.ret_iva_pct),
+      tolerancia_iou: aNumero(v.tolerancia_iou),
     };
     const malos = Object.fromEntries(
       Object.entries(nums).filter(([, n]) => n === "invalido").map(([k]) => [k, "Escribe un número, por ejemplo 7,5."]),
@@ -136,6 +147,7 @@ export function BancoForm({ banco }: { banco?: Banco }) {
       iva_pct: nums.iva_pct as number,
       ret_renta_pct: nums.ret_renta_pct as number,
       ret_iva_pct: nums.ret_iva_pct as number,
+      tolerancia_iou: (nums.tolerancia_iou ?? 0) as number,
     });
   }
 
@@ -247,6 +259,26 @@ export function BancoForm({ banco }: { banco?: Banco }) {
             <input id="correo_retenciones" name="correo_retenciones" type="email" autoComplete="off" spellCheck={false} placeholder="Ej.: retenciones@banco.ejemplo…" disabled={dis} value={v.correo_retenciones} onChange={(e) => set("correo_retenciones", e.target.value)} className={entrada} />
           </Campo>
           <p className="text-xs text-tinta-2">Las credenciales de SFTP, SAP y DocuSign no se guardan aquí: viven en la bóveda.</p>
+        </Seccion>
+
+        <Seccion titulo="Contabilidad (IOU y formulario FI)">
+          <div className="grid grid-cols-2 gap-x-3">
+            {(
+              [
+                ["cuenta_contable", "Cuenta contable"],
+                ["centro_costo", "Centro de costo"],
+                ["numero_anexo", "Número de anexo"],
+                ["cuenta_ajuste", "Cuenta de ajuste del IOU"],
+              ] as const
+            ).map(([k, etiqueta]) => (
+              <Campo key={k} id={k} etiqueta={etiqueta} porConfirmar={!v[k]} error={err(k)}>
+                <input id={k} name={k} autoComplete="off" spellCheck={false} disabled={dis} value={v[k]} onChange={(e) => set(k, e.target.value)} className={`${entrada} font-mono`} />
+              </Campo>
+            ))}
+          </div>
+          <Campo id="tolerancia_iou" etiqueta="Tolerancia del IOU (USD)" ayuda="Diferencia máxima sin explicar que va a la cuenta de ajuste." error={err("tolerancia_iou")}>
+            <input id="tolerancia_iou" name="tolerancia_iou" inputMode="decimal" autoComplete="off" disabled={dis} value={v.tolerancia_iou} onChange={(e) => set("tolerancia_iou", e.target.value)} className={`${entrada} font-mono`} />
+          </Campo>
         </Seccion>
       </div>
     </form>

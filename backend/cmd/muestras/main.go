@@ -16,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/xuri/excelize/v2"
@@ -74,7 +75,7 @@ func main() {
 		fila++
 	}
 	escribir("Tarjetas facturadas a instituciones bancarias")
-	escribir("Institución: COOPJEP   Desde: 01/11/2026   Hasta: 01/12/2026")
+	escribir("Institución: COOPJEP   Desde: 30/10/2026   Hasta: 01/12/2026")
 	escribir()
 	escribir("Fecha", "Hora", "Autorización Banco", "Autorización Claro", "Valor", "Teléfono", "Origen", "Factura", "Producto")
 
@@ -83,9 +84,11 @@ func main() {
 		producto string
 	}
 	porPago := map[clave]int64{}
+	porDia := map[clave]int64{} // venta por día y producto, para el mayor de SAP
 	autorizacion := 5_000_000
 	var totalVentas int64
-	for d := 0; d < 30; d++ {
+	// Desde el 30 de octubre: esas ventas se pagan el 4 de noviembre, tras los feriados del 2 y 3.
+	for d := -2; d < 30; d++ {
 		dia := inicio.AddDate(0, 0, d)
 		pago := diaDePago(dia).Format("2006-01-02")
 		for _, p := range []struct {
@@ -105,6 +108,7 @@ func main() {
 					fmt.Sprintf("%d.%02d", v/100, v%100), fmt.Sprintf("09%08d", rng.IntN(100_000_000)),
 					[]string{"WEB", "APP", "VENTANILLA"}[rng.IntN(3)], fmt.Sprintf("001-002-%09d", autorizacion), p.nombre)
 				porPago[clave{pago, p.nombre}] += v
+				porDia[clave{dia.Format("2006-01-02"), p.nombre}] += v
 				totalVentas += v
 			}
 		}
@@ -114,7 +118,7 @@ func main() {
 	if err := sw.Flush(); err != nil {
 		log.Fatal(err)
 	}
-	guardar(rcc, filepath.Join(*dir, "RCC_COOPJEP_20261101_20261201.xlsx"))
+	guardar(rcc, filepath.Join(*dir, "RCC_COOPJEP_20261030_20261201.xlsx"))
 
 	// Extracto del banco receptor: solo créditos con fecha valor en noviembre.
 	ext := excelize.NewFile()
@@ -180,6 +184,36 @@ func main() {
 		}
 	}
 	guardar(ext, filepath.Join(*dir, "EXTRACTO_BANCO_GUAYAQUIL_202611.xlsx"))
+
+	// Mayor de SAP: una CxC por día de venta y producto, más cobros que el cargador debe omitir.
+	mayor := excelize.NewFile()
+	_ = mayor.SetSheetRow("Sheet1", "A1", &[]any{"Mayor de deudores COOPJEP"})
+	_ = mayor.SetSheetRow("Sheet1", "A3", &[]any{"Nº documento", "Fecha de documento", "Asignación", "Referencia", "Texto", "Importe en moneda local"})
+	var dias []clave
+	for k := range porDia {
+		dias = append(dias, k)
+	}
+	sort.Slice(dias, func(i, j int) bool {
+		if dias[i].pago != dias[j].pago {
+			return dias[i].pago < dias[j].pago
+		}
+		return dias[i].producto > dias[j].producto
+	})
+	fm, docSAP := 4, 1_400_000_000
+	for _, k := range dias {
+		docSAP++
+		fecha, _ := time.Parse("2006-01-02", k.pago)
+		_ = mayor.SetSheetRow("Sheet1", fmt.Sprintf("A%d", fm), &[]any{fmt.Sprint(docSAP), fecha.Format("02/01/2006"), "COOPJEP",
+			"RCC " + fecha.Format("02/01"), "CxC COOP JEP " + strings.ToUpper(k.producto) + " " + fecha.Format("02/01/2006"), monto2(porDia[k])})
+		fm++
+		if fecha.Day() == 15 {
+			docSAP++
+			_ = mayor.SetSheetRow("Sheet1", fmt.Sprintf("A%d", fm), &[]any{fmt.Sprint(docSAP), fecha.Format("02/01/2006"), "COOPJEP", "COBRO",
+				"Compensación parcial", "-" + monto2(porDia[k]/2)})
+			fm++
+		}
+	}
+	guardar(mayor, filepath.Join(*dir, "MAYOR_SAP_COOPJEP_202611.xlsx"))
 	if err := os.WriteFile(filepath.Join(*dir, "RETENCIONES_JEP_202611.csv"), []byte(retenciones), 0o600); err != nil {
 		log.Fatal(err)
 	}
@@ -195,9 +229,10 @@ func main() {
 	}
 
 	fmt.Printf("Archivos sintéticos en %s:\n", *dir)
-	fmt.Printf("  RCC_COOPJEP_20261101_20261201.xlsx  %d ventas\n", fila-7)
+	fmt.Printf("  RCC_COOPJEP_20261030_20261201.xlsx  %d ventas\n", fila-7)
 	fmt.Printf("  EXTRACTO_BANCO_GUAYAQUIL_202611.xlsx  %d movimientos\n", f-4)
 	fmt.Printf("  RETENCIONES_JEP_202611.csv  %d retenciones (falta la de Tiempo aire del 25/11; la de Paquetes del 24/11 tiene 4,50 menos)\n", numRet)
+	fmt.Printf("  MAYOR_SAP_COOPJEP_202611.xlsx  %d partidas (incluye cobros que se omiten)\n", fm-4)
 	fmt.Println("  RCC_con_errores.csv")
 	fmt.Println(`Antes de cargar el extracto, configura en Bancos el texto "COOP JEP" para JEP.`)
 }

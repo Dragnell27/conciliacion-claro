@@ -17,6 +17,11 @@ export type Banco = {
   iva_pct: number;
   ret_renta_pct: number;
   ret_iva_pct: number;
+  cuenta_contable: string | null;
+  centro_costo: string | null;
+  numero_anexo: string | null;
+  cuenta_ajuste: string | null;
+  tolerancia_iou: number;
 };
 
 export type BancoEntrada = Omit<Banco, "id">;

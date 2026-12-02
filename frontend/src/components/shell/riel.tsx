@@ -15,6 +15,7 @@ const NAV: { href: string; etiqueta: string; permiso?: Permiso }[] = [
   { href: "/retenciones", etiqueta: "Retenciones", permiso: "conciliacion.ver" },
   { href: "/conciliacion", etiqueta: "Conciliación", permiso: "conciliacion.ver" },
   { href: "/excepciones", etiqueta: "Excepciones", permiso: "conciliacion.ver" },
+  { href: "/cierre", etiqueta: "Cierre del mes", permiso: "conciliacion.ver" },
   { href: "/bancos", etiqueta: "Bancos", permiso: "bancos.ver" },
 ];
 

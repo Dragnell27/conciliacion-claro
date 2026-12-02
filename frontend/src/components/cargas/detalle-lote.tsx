@@ -142,7 +142,7 @@ export function DetalleLote({ lote, puedeCargar, ocupado, onConfirmar, onDescart
                         if (c.clave === "valor" || c.clave === "importe") texto = monto(texto);
                         if (c.clave === "producto") texto = PRODUCTO[texto] ?? texto;
                         return (
-                          <td key={c.clave} className={cn(celda, c.num && "text-right font-mono tabular-nums", c.clave === "info_adicional" && "max-w-80 truncate")}>
+                          <td key={c.clave} className={cn(celda, c.num && "text-right font-mono tabular-nums", (c.clave === "info_adicional" || c.clave === "texto") && "max-w-80 truncate")}>
                             {texto}
                           </td>
                         );

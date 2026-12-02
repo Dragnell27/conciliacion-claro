@@ -12,6 +12,7 @@ import (
 	"conciliacion-claro/backend/internal/auth"
 	"conciliacion-claro/backend/internal/bancos"
 	"conciliacion-claro/backend/internal/cargas"
+	"conciliacion-claro/backend/internal/cierre"
 	"conciliacion-claro/backend/internal/conciliacion"
 	"conciliacion-claro/backend/internal/httpx"
 )
@@ -28,6 +29,7 @@ type Deps struct {
 	Bancos       bancos.Handler
 	Cargas       cargas.Handler
 	Conciliacion conciliacion.Handler
+	Cierre       cierre.Handler
 	Origenes     []string // orígenes del navegador autorizados a escribir (protección CSRF)
 }
 
@@ -81,6 +83,14 @@ func NewRouter(d Deps) *gin.Engine {
 	conSesion.GET("/feriados", ver, d.Conciliacion.Feriados)
 	conSesion.POST("/feriados", d.Auth.RequierePermiso(auth.EditarFeriados), d.Conciliacion.GuardarFeriado)
 	conSesion.DELETE("/feriados/:fecha", d.Auth.RequierePermiso(auth.EditarFeriados), d.Conciliacion.EliminarFeriado)
+
+	preparar := d.Auth.RequierePermiso(auth.PrepararCierre)
+	conSesion.GET("/cierre", ver, d.Cierre.Estado)
+	conSesion.POST("/cierre/preparar", preparar, d.Cierre.Preparar)
+	conSesion.POST("/cierre/factura", preparar, d.Cierre.RegistrarFactura)
+	conSesion.POST("/cierre/documentos/:id/aprobar", d.Auth.RequierePermiso(auth.AprobarCierre), d.Cierre.Aprobar)
+	conSesion.POST("/cierre/documentos/:id/anular", d.Auth.RequierePermiso(auth.AnularCierre), d.Cierre.Anular)
+	conSesion.GET("/cierre/documentos/:id/archivo", ver, d.Cierre.Archivo)
 	return r
 }
 

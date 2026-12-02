@@ -59,16 +59,18 @@ func TestHashYComparacion(t *testing.T) {
 func TestLimitadorVentana(t *testing.T) {
 	l := NewLimiter(2, time.Minute)
 	t0 := time.Now()
-	if !l.Permitir("ip", t0) || !l.Permitir("ip", t0) {
-		t.Fatal("los dos primeros eventos deben pasar")
+	l.Registrar("ip", t0)
+	if l.Excedido("ip", t0) {
+		t.Fatal("con un evento no debe estar excedido")
 	}
-	if l.Permitir("ip", t0.Add(time.Second)) {
-		t.Fatal("el tercero dentro de la ventana debe bloquearse")
+	l.Registrar("ip", t0)
+	if !l.Excedido("ip", t0.Add(time.Second)) {
+		t.Fatal("con dos eventos dentro de la ventana debe estar excedido")
 	}
-	if !l.Permitir("otra", t0) {
+	if l.Excedido("otra", t0) {
 		t.Fatal("otra clave no debe verse afectada")
 	}
-	if !l.Permitir("ip", t0.Add(2*time.Minute)) {
+	if l.Excedido("ip", t0.Add(2*time.Minute)) {
 		t.Fatal("pasada la ventana debe volver a permitir")
 	}
 }

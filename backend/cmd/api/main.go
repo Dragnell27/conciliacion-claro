@@ -26,7 +26,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	if err := db.Migrate(cfg.DatabaseURL); err != nil {
+	if err := db.Migrate(cfg.MigracionURL); err != nil {
 		log.Fatal(err)
 	}
 
@@ -52,10 +52,11 @@ func main() {
 		Conciliacion: conciliacion.Handler{Store: conciliacion.Store{Pool: pool}},
 		Cierre:       cierre.Handler{Store: cierre.Store{Pool: pool}},
 		Origenes:     cfg.Origenes,
+		Proxies:      cfg.Proxies,
 	})
 
 	srv := &http.Server{
-		Addr:              "127.0.0.1:" + cfg.Port,
+		Addr:              cfg.Host + ":" + cfg.Port,
 		Handler:           router,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       30 * time.Second,

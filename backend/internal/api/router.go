@@ -3,6 +3,7 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"slices"
 	"time"
@@ -31,6 +32,7 @@ type Deps struct {
 	Conciliacion conciliacion.Handler
 	Cierre       cierre.Handler
 	Origenes     []string // orígenes del navegador autorizados a escribir (protección CSRF)
+	Proxies      []string // proxies de los que se acepta X-Forwarded-For (el servidor de Next)
 }
 
 const (
@@ -42,7 +44,12 @@ const (
 func NewRouter(d Deps) *gin.Engine {
 	r := gin.New()
 	r.Use(gin.Recovery(), cabecerasAPI(), limitarCuerpo(), exigirOrigen(d.Origenes))
-	_ = r.SetTrustedProxies(nil)
+	// La IP del cliente sale de X-Forwarded-For solo si la petición llega de un proxy de confianza
+	// (el servidor de Next en la misma máquina). Sin esto, el límite de intentos de acceso sería
+	// global y la auditoría registraría siempre la IP del proxy.
+	if err := r.SetTrustedProxies(d.Proxies); err != nil {
+		panic(fmt.Sprintf("proxies de confianza inválidos: %v", err))
+	}
 
 	v1 := r.Group("/api/v1")
 	v1.GET("/health", health(d.DB))

@@ -18,11 +18,14 @@ import (
 )
 
 func main() {
-	usuario := flag.String("usuario", "admin", "nombre de usuario")
+	usuario := flag.String("usuario", "", "nombre de usuario (obligatorio: no hay cuentas por defecto)")
 	rol := flag.String("rol", "administrador", "analista, jefa_tesoreria, gerente o administrador")
 	nombre := flag.String("nombre", "Administrador", "nombre completo")
 	flag.Parse()
 
+	if *usuario == "" {
+		log.Fatal("indica el usuario con -usuario: no se crean cuentas con nombre por defecto")
+	}
 	if !auth.RolValido(auth.Rol(*rol)) {
 		log.Fatalf("rol desconocido: %q", *rol)
 	}
@@ -31,7 +34,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	if err := db.Migrate(cfg.DatabaseURL); err != nil {
+	if err := db.Migrate(cfg.MigracionURL); err != nil {
 		log.Fatal(err)
 	}
 	ctx := context.Background()

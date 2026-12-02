@@ -18,6 +18,9 @@ import (
 // MaxArchivo es el tamaño máximo de un archivo subido. El router permite este cuerpo solo en la ruta de carga.
 const MaxArchivo = 25 << 20
 
+// procesando limita cuántos archivos se leen y validan a la vez (protege la memoria del servidor).
+var procesando = make(chan struct{}, 2)
+
 // Handler expone los endpoints de cargas. La ruta ya exige sesión y permiso.
 type Handler struct{ Store Store }
 
@@ -73,6 +76,15 @@ func (h Handler) Cargar(c *gin.Context) {
 	}
 	if len(datos) == 0 {
 		httpx.WriteError(c, http.StatusUnprocessableEntity, "E422_ARCHIVO", "El archivo está vacío.")
+		return
+	}
+
+	// Leer y validar un archivo grande ocupa memoria: se procesan pocos a la vez.
+	select {
+	case procesando <- struct{}{}:
+		defer func() { <-procesando }()
+	default:
+		httpx.WriteError(c, http.StatusServiceUnavailable, "E503_OCUPADO", "Hay otras cargas en proceso. Inténtalo de nuevo en un momento.")
 		return
 	}
 

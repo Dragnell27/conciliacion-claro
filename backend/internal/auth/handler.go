@@ -49,8 +49,10 @@ func (h *Handler) Login(c *gin.Context) {
 		httpx.WriteError(c, http.StatusBadRequest, "E400_PETICION", "Escribe tu usuario y tu contraseña.")
 		return
 	}
+	// Se limitan los intentos fallidos por IP, no todos: en una oficina varias personas salen con la
+	// misma IP pública y sus inicios de sesión correctos no deben bloquearse entre sí.
 	ip := c.ClientIP()
-	if !h.LimitePorIP.Permitir(ip, h.ahora()) {
+	if h.LimitePorIP.Excedido(ip, h.ahora()) {
 		httpx.WriteError(c, http.StatusTooManyRequests, "E429_INTENTOS", "Demasiados intentos. Espera unos minutos y vuelve a intentarlo.")
 		return
 	}
@@ -70,6 +72,7 @@ func (h *Handler) Login(c *gin.Context) {
 	bloqueada := cuenta != nil && cuenta.BloqueadoHasta != nil && cuenta.BloqueadoHasta.After(h.ahora())
 
 	if cuenta == nil || !correcta || !cuenta.Activo || bloqueada {
+		h.LimitePorIP.Registrar(ip, h.ahora())
 		if cuenta != nil && !bloqueada {
 			if err := h.Store.RegistrarFallo(ctx, cuenta.ID); err != nil {
 				log.Printf("auth: no se pudo registrar el fallo de %s: %v", cuenta.ID, err)
@@ -180,6 +183,8 @@ func (h *Handler) RequierePermiso(p Permiso) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		u, ok := UsuarioActual(c)
 		if !ok || !u.Rol.Puede(p) {
+			// Las denegaciones quedan en el log (ASVS 5.0, 16.3.2): un patrón de 403 puede ser un ataque.
+			log.Printf("acceso denegado: usuario=%s rol=%s permiso=%s ip=%s %s %s", u.ID, u.Rol, p, c.ClientIP(), c.Request.Method, c.FullPath())
 			httpx.WriteError(c, http.StatusForbidden, "E403_PERMISO", "No tienes permiso para hacer esto.")
 			return
 		}

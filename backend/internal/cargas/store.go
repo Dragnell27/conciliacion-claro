@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"conciliacion-claro/backend/internal/audit"
@@ -113,6 +114,14 @@ func (s Store) Guardar(ctx context.Context, bancoID, fuente, nombre, formato str
 		 VALUES ($1::uuid,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::uuid) RETURNING id::text`,
 		bancoID, fuente, recortar(nombre, 200), formato, huella[:], len(datos), r.Leidas, validas, r.TotalErrors,
 		omitidas, totales, r.Desde, r.Hasta, usuarioID).Scan(&id)
+	if repetido(err) {
+		// Otra subida del mismo archivo ganó la carrera entre la consulta y el INSERT.
+		var otro ErrDuplicado
+		if e := s.Pool.QueryRow(ctx, `SELECT id::text, cargado_en FROM lotes WHERE banco_id = $1::uuid AND fuente = $2 AND sha256 = $3
+			AND estado <> 'descartado'`, bancoID, fuente, huella[:]).Scan(&otro.LoteID, &otro.CargadoEn); e == nil {
+			return "", otro
+		}
+	}
 	if err != nil {
 		return "", fmt.Errorf("crear lote: %w", err)
 	}
@@ -369,4 +378,9 @@ func (s Store) resolver(ctx context.Context, id, usuarioID, ip, nuevo, accion, c
 		return err
 	}
 	return tx.Commit(ctx)
+}
+
+func repetido(err error) bool {
+	var pe *pgconn.PgError
+	return errors.As(err, &pe) && pe.Code == "23505"
 }

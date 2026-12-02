@@ -13,7 +13,7 @@ Solución dedicada para automatizar la conciliación diaria, la compensación co
 
 ## Cómo levantarlo en local
 
-Requiere Docker, Go 1.25 y Node 22. Puertos: backend 8090, frontend 3010, Postgres 5435 (todos solo en 127.0.0.1).
+Requiere Docker, Go 1.26 (con una versión anterior instalada, Go descarga la correcta) y Node 22. Puertos: backend 8090, frontend 3010, Postgres 5435 (todos solo en 127.0.0.1).
 
 ```bash
 cp .env.example .env            # cambia DB_PASSWORD y la misma clave dentro de DATABASE_URL

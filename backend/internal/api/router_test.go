@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/gin-gonic/gin"
+
 	"conciliacion-claro/backend/internal/auth"
 )
 
@@ -67,5 +69,29 @@ func TestEscrituraSinOrigenSeRechaza(t *testing.T) {
 func TestLecturaNoExigeOrigen(t *testing.T) {
 	if w := do(router(fakeDB{}), http.MethodGet, "/api/v1/health", ""); w.Code != http.StatusOK {
 		t.Fatalf("GET no debe exigir Origin, obtuve %d", w.Code)
+	}
+}
+
+func TestIPDelClienteSoloDesdeProxyDeConfianza(t *testing.T) {
+	r := NewRouter(Deps{DB: fakeDB{}, Auth: &auth.Handler{}, Proxies: []string{"127.0.0.1", "::1"}})
+	r.GET("/ip", func(c *gin.Context) { c.String(http.StatusOK, c.ClientIP()) })
+	ip := func(remoto, xff string) string {
+		w := httptest.NewRecorder()
+		req := httptest.NewRequest(http.MethodGet, "/ip", nil)
+		req.RemoteAddr = remoto
+		if xff != "" {
+			req.Header.Set("X-Forwarded-For", xff)
+		}
+		r.ServeHTTP(w, req)
+		return w.Body.String()
+	}
+	if got := ip("127.0.0.1:50000", "203.0.113.7"); got != "203.0.113.7" {
+		t.Errorf("desde el proxy local debe usarse X-Forwarded-For, obtuve %q", got)
+	}
+	if got := ip("198.51.100.9:50000", "203.0.113.7"); got != "198.51.100.9" {
+		t.Errorf("desde otra IP no debe creerse X-Forwarded-For, obtuve %q", got)
+	}
+	if got := ip("127.0.0.1:50000", ""); got != "127.0.0.1" {
+		t.Errorf("sin encabezado queda la IP de conexión, obtuve %q", got)
 	}
 }

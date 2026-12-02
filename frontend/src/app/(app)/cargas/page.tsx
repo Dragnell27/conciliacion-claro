@@ -4,9 +4,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { DetalleLote } from "@/components/cargas/detalle-lote";
 import { ZonaCarga } from "@/components/cargas/zona-carga";
+import { SelectorBancoMes, useBancoMes } from "@/components/selector-banco-mes";
 import { Estado } from "@/components/ui/estado";
 import { apiGet, apiPost, apiSubir } from "@/lib/api";
-import type { Banco } from "@/lib/bancos";
 import { entero, fecha, fechaHora, FUENTES, type Detalle, type Fuente, type Lote } from "@/lib/cargas";
 import { puede, useYo } from "@/lib/sesion";
 import { cn } from "@/lib/utils";
@@ -21,13 +21,13 @@ export default function Cargas() {
   const cliente = useQueryClient();
   const yo = useYo();
   const puedeCargar = puede(yo.data, "cargas.cargar");
-  const [elegido, setElegido] = useState("");
-  const [loteId, setLoteId] = useState<string | null>(null);
+  // El banco vive en la URL, como en el resto de pantallas; el lote abierto se recuerda con su banco
+  // para que al cambiar de banco no quede a la vista un lote de otro.
+  const { bancos, bancoId } = useBancoMes();
+  const [abierto, setAbierto] = useState<{ banco: string; id: string } | null>(null);
+  const loteId = abierto?.banco === bancoId ? abierto.id : null;
+  const setLoteId = (id: string | null) => setAbierto(id ? { banco: bancoId, id } : null);
   const [errores, setErrores] = useState<Partial<Record<Fuente, string>>>({});
-
-  const bancos = useQuery({ queryKey: ["bancos"], queryFn: () => apiGet<{ bancos: Banco[] }>("/bancos") });
-  const activos = bancos.data?.bancos.filter((b) => b.activo) ?? [];
-  const bancoId = elegido || activos[0]?.id || "";
 
   const lotes = useQuery({
     queryKey: ["lotes", bancoId],
@@ -80,26 +80,7 @@ export default function Cargas() {
             Sube cada fuente por banco. Antes de confirmar, revisas qué se leyó, qué se omitió y qué falló.
           </p>
         </div>
-        <div>
-          <label htmlFor="banco" className="mb-1 block text-xs font-medium text-tinta-2">
-            Banco
-          </label>
-          <select
-            id="banco"
-            value={bancoId}
-            onChange={(e) => {
-              setElegido(e.target.value);
-              setLoteId(null);
-            }}
-            className="min-h-9 rounded-control border border-borde bg-superficie px-2.5 py-2"
-          >
-            {activos.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.nombre}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SelectorBancoMes sinMes />
       </header>
 
       {bancos.isError && (

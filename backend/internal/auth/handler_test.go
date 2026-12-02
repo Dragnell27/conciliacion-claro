@@ -133,7 +133,7 @@ func TestLoginFallidoNoRevelaSiElUsuarioExiste(t *testing.T) {
 	}
 }
 
-func TestLoginLimitaIntentosPorIP(t *testing.T) {
+func TestLoginLimitaIntentosFallidosPorIP(t *testing.T) {
 	r, _, _ := nuevoEntorno(t)
 	var ultimo int
 	for i := 0; i < 7; i++ {
@@ -172,5 +172,14 @@ func TestRutasProtegidas(t *testing.T) {
 	}
 	if c := pedir("/solo-admin", "tok-u2"); c != http.StatusNoContent {
 		t.Errorf("administrador esperaba 204, obtuve %d", c)
+	}
+}
+
+func TestLosIniciosCorrectosNoConsumenElLimiteDeLaIP(t *testing.T) {
+	r, _, _ := nuevoEntorno(t) // límite de 5 fallos por IP
+	for i := 0; i < 10; i++ {
+		if c := login(r, "ana", "clave-de-prueba-1").Code; c != http.StatusOK {
+			t.Fatalf("el inicio correcto número %d fue rechazado con %d: en una oficina todos comparten IP", i+1, c)
+		}
 	}
 }

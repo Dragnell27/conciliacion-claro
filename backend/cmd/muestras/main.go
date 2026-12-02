@@ -53,11 +53,14 @@ func credito(total int64) int64 {
 
 func main() {
 	dir := flag.String("dir", "data/muestras", "carpeta de salida")
+	codigo := flag.String("codigo", "COOPJEP", "código de Axis del banco")
+	textoBanco := flag.String("texto", "COOP JEP", "texto del banco en la información adicional del extracto")
+	semilla := flag.Uint64("semilla", 2026, "semilla de los datos aleatorios (cambiarla da otro banco)")
 	flag.Parse()
 	if err := os.MkdirAll(*dir, 0o700); err != nil {
 		log.Fatal(err)
 	}
-	rng := rand.New(rand.NewPCG(2026, 11))
+	rng := rand.New(rand.NewPCG(*semilla, 11))
 	inicio := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
 
 	// Ventas
@@ -75,7 +78,7 @@ func main() {
 		fila++
 	}
 	escribir("Tarjetas facturadas a instituciones bancarias")
-	escribir("Institución: COOPJEP   Desde: 30/10/2026   Hasta: 01/12/2026")
+	escribir("Institución: " + *codigo + "   Desde: 30/10/2026   Hasta: 01/12/2026")
 	escribir()
 	escribir("Fecha", "Hora", "Autorización Banco", "Autorización Claro", "Valor", "Teléfono", "Origen", "Factura", "Producto")
 
@@ -118,7 +121,7 @@ func main() {
 	if err := sw.Flush(); err != nil {
 		log.Fatal(err)
 	}
-	guardar(rcc, filepath.Join(*dir, "RCC_COOPJEP_20261030_20261201.xlsx"))
+	guardar(rcc, filepath.Join(*dir, "RCC_"+*codigo+"_20261030_20261201.xlsx"))
 
 	// Extracto del banco receptor: solo créditos con fecha valor en noviembre.
 	ext := excelize.NewFile()
@@ -150,9 +153,9 @@ func main() {
 	numRet := 0
 	for _, k := range claves {
 		fecha, _ := time.Parse("2006-01-02", k.pago)
-		texto := "TRANSFERENCIA COOP JEP TIEMPO AIRE"
+		texto := "TRANSFERENCIA " + *textoBanco + " TIEMPO AIRE"
 		if k.producto == "Paquetes" {
-			texto = "TRANSFERENCIA COOP JEP PAQUETES"
+			texto = "TRANSFERENCIA " + *textoBanco + " PAQUETES"
 		}
 		monto := credito(porPago[k])
 		retenido := porPago[k] - monto
@@ -187,7 +190,7 @@ func main() {
 
 	// Mayor de SAP: una CxC por día de venta y producto, más cobros que el cargador debe omitir.
 	mayor := excelize.NewFile()
-	_ = mayor.SetSheetRow("Sheet1", "A1", &[]any{"Mayor de deudores COOPJEP"})
+	_ = mayor.SetSheetRow("Sheet1", "A1", &[]any{"Mayor de deudores " + *codigo})
 	_ = mayor.SetSheetRow("Sheet1", "A3", &[]any{"Nº documento", "Fecha de documento", "Asignación", "Referencia", "Texto", "Importe en moneda local"})
 	var dias []clave
 	for k := range porDia {
@@ -203,17 +206,17 @@ func main() {
 	for _, k := range dias {
 		docSAP++
 		fecha, _ := time.Parse("2006-01-02", k.pago)
-		_ = mayor.SetSheetRow("Sheet1", fmt.Sprintf("A%d", fm), &[]any{fmt.Sprint(docSAP), fecha.Format("02/01/2006"), "COOPJEP",
-			"RCC " + fecha.Format("02/01"), "CxC COOP JEP " + strings.ToUpper(k.producto) + " " + fecha.Format("02/01/2006"), monto2(porDia[k])})
+		_ = mayor.SetSheetRow("Sheet1", fmt.Sprintf("A%d", fm), &[]any{fmt.Sprint(docSAP), fecha.Format("02/01/2006"), *codigo,
+			"RCC " + fecha.Format("02/01"), "CxC " + *textoBanco + " " + strings.ToUpper(k.producto) + " " + fecha.Format("02/01/2006"), monto2(porDia[k])})
 		fm++
 		if fecha.Day() == 15 {
 			docSAP++
-			_ = mayor.SetSheetRow("Sheet1", fmt.Sprintf("A%d", fm), &[]any{fmt.Sprint(docSAP), fecha.Format("02/01/2006"), "COOPJEP", "COBRO",
+			_ = mayor.SetSheetRow("Sheet1", fmt.Sprintf("A%d", fm), &[]any{fmt.Sprint(docSAP), fecha.Format("02/01/2006"), *codigo, "COBRO",
 				"Compensación parcial", "-" + monto2(porDia[k]/2)})
 			fm++
 		}
 	}
-	guardar(mayor, filepath.Join(*dir, "MAYOR_SAP_COOPJEP_202611.xlsx"))
+	guardar(mayor, filepath.Join(*dir, "MAYOR_SAP_"+*codigo+"_202611.xlsx"))
 	if err := os.WriteFile(filepath.Join(*dir, "RETENCIONES_JEP_202611.csv"), []byte(retenciones), 0o600); err != nil {
 		log.Fatal(err)
 	}
@@ -229,12 +232,12 @@ func main() {
 	}
 
 	fmt.Printf("Archivos sintéticos en %s:\n", *dir)
-	fmt.Printf("  RCC_COOPJEP_20261030_20261201.xlsx  %d ventas\n", fila-7)
+	fmt.Printf("  RCC_%s_20261030_20261201.xlsx  %d ventas\n", *codigo, fila-7)
 	fmt.Printf("  EXTRACTO_BANCO_GUAYAQUIL_202611.xlsx  %d movimientos\n", f-4)
 	fmt.Printf("  RETENCIONES_JEP_202611.csv  %d retenciones (falta la de Tiempo aire del 25/11; la de Paquetes del 24/11 tiene 4,50 menos)\n", numRet)
-	fmt.Printf("  MAYOR_SAP_COOPJEP_202611.xlsx  %d partidas (incluye cobros que se omiten)\n", fm-4)
+	fmt.Printf("  MAYOR_SAP_%s_202611.xlsx  %d partidas (incluye cobros que se omiten)\n", *codigo, fm-4)
 	fmt.Println("  RCC_con_errores.csv")
-	fmt.Println(`Antes de cargar el extracto, configura en Bancos el texto "COOP JEP" para JEP.`)
+	fmt.Printf("Antes de cargar el extracto, configura en Bancos el texto %q para %s.\n", *textoBanco, *codigo)
 }
 
 func guardar(f *excelize.File, ruta string) {

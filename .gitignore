@@ -34,3 +34,6 @@ Thumbs.db
 .vscode/
 .idea/
 .worktrees/
+
+# Respaldos locales (contienen datos: nunca al repo)
+backups/

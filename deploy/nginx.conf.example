@@ -1,0 +1,33 @@
+# Proxy TLS delante de Cuadre (ejemplo para nginx). Ajusta el nombre del servidor y los certificados.
+# Lo importante para la seguridad está marcado con «IMPORTANTE».
+
+server {
+    listen 80;
+    server_name cuadre.ejemplo.interno;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name cuadre.ejemplo.interno;
+
+    ssl_certificate     /etc/nginx/certs/cuadre.crt;
+    ssl_certificate_key /etc/nginx/certs/cuadre.key;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    # Cargas de hasta 25 MB más el formulario; el backend rechaza lo que se pase.
+    client_max_body_size 27m;
+
+    location / {
+        proxy_pass http://127.0.0.1:3010;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        # IMPORTANTE: se SOBRESCRIBE X-Forwarded-For con la IP real. No uses
+        # $proxy_add_x_forwarded_for: conservaría un valor inventado por el cliente, y el backend
+        # lo usa para limitar intentos de acceso y para la auditoría.
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 120s;
+    }
+}

@@ -41,9 +41,13 @@ Roles: `analista`, `jefa_tesoreria`, `gerente`, `administrador`. Solo el adminis
 
 Mientras Claro entrega las muestras reales, `go run ./cmd/muestras -dir ../data/muestras` (desde `backend/`) genera un RCC de JEP de noviembre de 2026 con unas 66 mil ventas, un extracto coherente con esas ventas, una planilla de retenciones (con una faltante y otra 4,50 menor, para ver la bandeja de excepciones), un mayor de SAP para el IOU y un RCC pequeño con errores. Son datos inventados y `data/` no se sube al repo. Antes de cargar el extracto, configura en Bancos el texto `COOP JEP` para JEP.
 
+## Despliegue
+
+Aplicación completa en contenedores: `docker compose --profile app up -d --build` (solo publica el frontend en 127.0.0.1:3010). Proxy TLS, usuarios de base con permisos mínimos, respaldos (`scripts/respaldo.sh`, `scripts/restaurar.sh`) y lista previa a producción en [docs/despliegue.md](docs/despliegue.md).
+
 ## Estado
 
-F0 a F5 listas (probadas con datos sintéticos): login con roles, auditoría que solo permite agregar, bancos con tasas, feriados y datos contables, cargadores del RCC, del extracto y del mayor de SAP, retenciones, conciliación diaria con bandeja de excepciones y tablero, y el cierre del mes con aprobaciones por etapa: conciliación aprobada, layout IOU, liquidación en PDF, validación de la factura y formulario FI. Siguen F6 (paralelo y estabilización) y los ajustes con las muestras reales de Claro; ver `docs/alcance-fases.md`.
+F0 a F6 listas (probadas con datos sintéticos; F6 = volumen, seguridad y despliegue): login con roles, auditoría que solo permite agregar, bancos con tasas, feriados y datos contables, cargadores del RCC, del extracto y del mayor de SAP, retenciones, conciliación diaria con bandeja de excepciones y tablero, y el cierre del mes con aprobaciones por etapa: conciliación aprobada, layout IOU, liquidación en PDF, validación de la factura y formulario FI. Siguen el paralelo con datos reales de Claro y los ajustes que traigan las muestras; ver `docs/alcance-fases.md`, `docs/estabilizacion.md` y `docs/despliegue.md`.
 
 ## Stack previsto
 

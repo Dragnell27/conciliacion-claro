@@ -1,6 +1,10 @@
-# Postgres propio de Conciliación Claro. No comparte nada con la BD del panel (5433).
-# Uso: copiar .env.example a .env y ejecutar `docker compose up -d db`.
-# El backend (puerto 8090) y el frontend (3010) se ejecutan en local durante el desarrollo.
+# Cuadre (Conciliación Claro). No comparte nada con el panel admin (BD 5433, puertos 8081/3000).
+#
+# Desarrollo: `docker compose up -d db`; backend (8090) y frontend (3010) se ejecutan en local.
+# Aplicación completa en contenedores: `docker compose --profile app up -d --build`.
+#   - Solo se publica el frontend (127.0.0.1:3010). El backend y la base quedan en la red interna.
+#   - No levantes este perfil a la vez que los servidores de desarrollo: usan el mismo puerto 3010.
+#   - En producción va detrás de un proxy TLS (ver deploy/nginx.conf.example y docs/despliegue.md).
 services:
   db:
     image: postgres:16-alpine
@@ -13,11 +17,49 @@ services:
       - "127.0.0.1:${DB_PORT:-5435}:5432"
     volumes:
       - conciliacion_pgdata:/var/lib/postgresql/data
+    networks: [cuadre]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
       interval: 5s
       timeout: 3s
       retries: 10
 
+  backend:
+    profiles: [app]
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}?sslmode=disable
+      MIGRATIONS_DATABASE_URL: ${MIGRATIONS_DATABASE_URL:-}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://127.0.0.1:3010,http://localhost:3010}
+      # El frontend llega desde la red interna: solo de esa red se acepta X-Forwarded-For.
+      TRUSTED_PROXIES: 172.30.10.0/24
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    volumes:
+      - conciliacion_cargas:/data/cargas
+    networks: [cuadre]
+
+  frontend:
+    profiles: [app]
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://backend:8090
+    restart: unless-stopped
+    depends_on: [backend]
+    ports:
+      - "127.0.0.1:${APP_PORT:-3010}:3010"
+    networks: [cuadre]
+
+networks:
+  cuadre:
+    ipam:
+      config:
+        - subnet: 172.30.10.0/24
+
 volumes:
   conciliacion_pgdata:
+  conciliacion_cargas:
